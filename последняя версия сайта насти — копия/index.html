@@ -1,0 +1,4223 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="light">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Prizrac.P.A</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;0,900;1,400&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+<script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+<script src="https://unpkg.com/@supabase/supabase-js@2"></script>
+<script src="supabase-client.js"></script>
+<style>
+/* ═══════════════════════════════════════
+   CSS VARIABLES — DARK & LIGHT THEMES
+═══════════════════════════════════════ */
+:root {
+  --bg:         #0C0C0C;
+  --bg2:        #141414;
+  --bg3:        #1C1C1C;
+  --surface:    rgba(255,255,255,0.05);
+  --surface2:   rgba(255,255,255,0.09);
+  --border:     rgba(255,255,255,0.10);
+  --border2:    rgba(255,255,255,0.18);
+  --gold:       #FFDD2D;
+  --gold2:      #FFE84D;
+  --gold-dim:   rgba(255,221,45,0.12);
+  --gold-glow:  0 0 30px rgba(255,221,45,0.30);
+  --flag-green: #FFDD2D;
+  --flag-red:   #FF3B30;
+  --flag-green2:#FFE84D;
+  --white:      #FFFFFF;
+  --text:       #FFFFFF;
+  --text2:      rgba(255,255,255,0.65);
+  --text3:      rgba(255,255,255,0.38);
+  --green-pill: rgba(255,221,45,0.12);
+  --glass-bg:   rgba(255,255,255,0.06);
+  --glass-border: rgba(255,255,255,0.12);
+  --glass-highlight: rgba(255,255,255,0.35);
+  --radius:     14px;
+  --radius2:    20px;
+  --radius3:    28px;
+  --shadow:     0 4px 24px rgba(0,0,0,0.55);
+  --shadow2:    0 8px 48px rgba(0,0,0,0.70);
+  --transition: 0.25s ease;
+  --sidebar-w:  220px;
+  --topbar-h:   38px;
+  --header-h:   60px;
+}
+
+[data-theme="light"] {
+  --bg:         #F2F2F2;
+  --bg2:        #FAFAFA;
+  --bg3:        #EFEFEF;
+  --surface:    rgba(255,255,255,0.70);
+  --surface2:   rgba(255,255,255,0.90);
+  --border:     rgba(0,0,0,0.08);
+  --border2:    rgba(0,0,0,0.14);
+  --gold:       #FFDD2D;
+  --gold2:      #FFE84D;
+  --gold-dim:   rgba(255,221,45,0.18);
+  --gold-glow:  0 0 20px rgba(255,221,45,0.30);
+  --flag-green: #FFDD2D;
+  --flag-green2:#FFE84D;
+  --white:      #0C0C0C;
+  --text:       #0C0C0C;
+  --text2:      rgba(0,0,0,0.60);
+  --text3:      rgba(0,0,0,0.38);
+  --green-pill: rgba(255,221,45,0.18);
+  --glass-bg:   rgba(255,255,255,0.55);
+  --glass-border: rgba(0,0,0,0.08);
+  --glass-highlight: rgba(255,255,255,0.75);
+  --shadow:     0 2px 16px rgba(0,0,0,0.08);
+  --shadow2:    0 6px 32px rgba(0,0,0,0.12);
+}
+/* ═══════════════════════════════════════
+   RESET & BASE
+═══════════════════════════════════════ */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;font-size:15px}
+body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden;line-height:1.55}
+a{color:inherit;text-decoration:none}
+button{cursor:pointer;font-family:inherit;border:none;background:none;color:inherit}
+input,select,textarea{font-family:inherit;color:inherit}
+::-webkit-scrollbar{width:5px;height:5px}
+::-webkit-scrollbar-track{background:var(--bg2)}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:3px}
+
+/* ═══════════════════════════════════════
+   TOPBAR
+═══════════════════════════════════════ */
+.topbar{
+  height:var(--topbar-h);
+  background:var(--bg2);
+  border-bottom:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 16px;gap:12px;
+  font-size:12px;color:var(--text2);
+  position:sticky;top:0;z-index:200;
+}
+.topbar-left{display:flex;align-items:center;gap:10px;min-width:0;overflow:hidden}
+.topbar-right{display:flex;align-items:center;gap:10px;flex-shrink:0}
+
+/* Exchange */
+.exch{display:flex;align-items:center;gap:5px;background:var(--surface);border:1px solid var(--border);padding:3px 9px;border-radius:20px;white-space:nowrap;font-size:11px}
+.weather-widget{display:flex;align-items:center;gap:6px;background:var(--surface);border:1px solid var(--border);padding:3px 10px;border-radius:20px;white-space:nowrap;font-size:11px;text-decoration:none;color:var(--text2);transition:border-color var(--transition),color var(--transition)}
+.weather-widget:hover{border-color:var(--gold);color:var(--gold)}
+#w-icon{font-size:14px;line-height:1}
+#w-temp{color:var(--gold);font-weight:700;font-size:12px}
+#w-desc{font-size:11px;color:var(--text3)}
+.exch-val{color:var(--gold);font-weight:700}
+.exch-up{color:#4CAF50;font-size:10px}
+.exch-dn{color:#EF5350;font-size:10px}
+
+/* Traffic */
+.traffic{display:flex;align-items:center;gap:5px;background:var(--surface);border:1px solid var(--border);padding:3px 9px;border-radius:20px;font-size:11px;white-space:nowrap}
+.t-dot{width:7px;height:7px;border-radius:50%;background:#4CAF50;animation:blink 2s infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.35}}
+
+/* City selector in topbar */
+.city-sel-wrap{display:flex;align-items:center;gap:6px}
+.city-sel-icon{font-size:13px}
+.city-sel{background:var(--surface);border:1px solid var(--border);color:var(--text);font-size:11px;padding:3px 8px;border-radius:20px;outline:none;cursor:pointer}
+.city-sel option{background:var(--bg2)}
+
+/* Theme toggle */
+.theme-toggle{
+  width:28px;height:28px;border-radius:50%;
+  background:var(--surface);border:1px solid var(--border);
+  display:flex;align-items:center;justify-content:center;
+  cursor:pointer;transition:background .3s,border-color .3s;flex-shrink:0;
+  font-size:15px;line-height:1;padding:0;
+}
+.theme-toggle:hover{border-color:var(--gold)}
+
+/* Socials */
+.topbar-social{display:flex;gap:6px}
+.soc-btn{
+  display:flex;align-items:center;justify-content:center;
+  width:24px;height:24px;border-radius:6px;
+  background:var(--surface);border:1px solid var(--border);
+  font-size:13px;transition:var(--transition)
+}
+.soc-btn:hover{border-color:var(--gold)}
+
+/* ═══════════════════════════════════════
+   HEADER
+═══════════════════════════════════════ */
+.header{
+  height:var(--header-h);
+  background:var(--bg2);
+  border-bottom:1px solid var(--border);
+  display:flex;align-items:center;
+  padding:0 16px;gap:16px;
+  position:sticky;top:var(--topbar-h);z-index:190;
+}
+.logo{display:flex;align-items:center;gap:9px;flex-shrink:0}
+.logo-mark{
+  width:36px;height:36px;border-radius:9px;
+  background:linear-gradient(135deg,#FFDD2D,#FFB800);
+  display:flex;align-items:center;justify-content:center;
+  font-family:'Playfair Display',serif;font-size:18px;font-weight:900;color:#fff;
+  box-shadow:0 0 12px rgba(0,154,68,.25)
+}
+.logo-text .lt{font-family:'Playfair Display',serif;font-size:17px;font-weight:700;color:var(--white);line-height:1}
+.logo-text .ls{font-size:10px;color:var(--gold);letter-spacing:1.5px;text-transform:uppercase}
+
+.header-search{
+  flex:1;max-width:520px;
+  display:flex;align-items:center;gap:8px;
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:10px;padding:0 12px;height:38px;
+  transition:border-color .2s;
+}
+.header-search:focus-within{border-color:var(--gold)}
+.header-search input{flex:1;background:none;border:none;outline:none;font-size:13px;color:var(--text)}
+.header-search input::placeholder{color:var(--text3)}
+.search-go{
+  background:var(--gold);color:#111111;
+  font-size:12px;font-weight:700;
+  padding:5px 12px;border-radius:7px;
+  white-space:nowrap;transition:var(--transition)
+}
+.search-go:hover{background:var(--gold2)}
+
+.header-nav{display:flex;align-items:center;gap:2px;margin-left:auto}
+.hn{padding:6px 12px;border-radius:8px;font-size:12px;font-weight:500;color:var(--text2);white-space:nowrap;transition:var(--transition)}
+.hn:hover,.hn.active{color:var(--text);background:var(--surface)}
+.hn.active{color:var(--gold)}
+.hn-market{
+  background:var(--gold);color:#111111 !important;
+  font-weight:700 !important;padding:6px 14px;border-radius:8px;
+}
+.hn-market:hover{background:var(--gold2)}
+.hn-biz{
+  border:1px solid var(--border2);color:var(--text2) !important;
+  padding:5px 13px;border-radius:8px;
+}
+.hn-biz:hover{border-color:var(--gold);color:var(--gold) !important}
+.burger{display:none;flex-direction:column;gap:4px;padding:8px;margin-left:auto}
+.burger span{width:20px;height:2px;background:var(--text);border-radius:2px}
+
+/* ═══════════════════════════════════════
+   LAYOUT: SIDEBAR + MAIN + AD RAIL
+═══════════════════════════════════════ */
+.layout{display:flex;min-height:calc(100vh - var(--topbar-h) - var(--header-h));align-items:flex-start}
+
+/* LEFT SIDEBAR — categories */
+.sidebar{
+  width:var(--sidebar-w);flex-shrink:0;
+  position:sticky;top:calc(var(--topbar-h) + var(--header-h));
+  height:calc(100vh - var(--topbar-h) - var(--header-h));
+  overflow-y:auto;
+  background:var(--bg2);
+  border-right:1px solid var(--border);
+  padding:14px 0;
+}
+.sidebar::-webkit-scrollbar{width:3px}
+.sb-section{margin-bottom:6px}
+.sb-title{font-size:10px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--text3);padding:8px 14px 4px}
+.sb-item{
+  display:flex;align-items:center;gap:9px;
+  padding:8px 14px;font-size:13px;color:var(--text2);
+  cursor:pointer;transition:var(--transition);border-radius:0;
+  position:relative;
+}
+.sb-item:hover{background:var(--surface);color:var(--text)}
+.sb-item.active{background:var(--gold-dim);color:var(--gold)}
+.sb-item.active::before{content:'';position:absolute;left:0;top:0;bottom:0;width:2px;background:var(--gold)}
+.sb-icon{font-size:16px;width:22px;text-align:center;flex-shrink:0}
+.sb-count{margin-left:auto;font-size:10px;background:var(--surface2);color:var(--text3);padding:2px 6px;border-radius:10px}
+.sb-divider{height:1px;background:var(--border);margin:6px 14px}
+.sb-item.emergency{color:var(--flag-red)}
+.sb-item.emergency:hover{background:rgba(210,39,48,.1)}
+.sb-item.marketplace{color:var(--gold);font-weight:700}
+.sb-item.marketplace:hover{background:var(--gold-dim);color:var(--gold)}
+
+/* MAIN CONTENT */
+.main{flex:1;min-width:0;padding:20px}
+
+/* RIGHT AD RAIL */
+.ad-rail{
+  width:180px;flex-shrink:0;
+  position:sticky;top:calc(var(--topbar-h) + var(--header-h));
+  height:calc(100vh - var(--topbar-h) - var(--header-h));
+  overflow-y:auto;
+  padding:14px 12px;
+  background:var(--bg2);
+  border-left:1px solid var(--border);
+  display:flex;flex-direction:column;gap:12px;
+}
+.ad-rail::-webkit-scrollbar{width:3px}
+.ad-label{font-size:9px;letter-spacing:1.5px;text-transform:uppercase;color:var(--text3);margin-bottom:4px}
+.ad-banner{
+  border-radius:var(--radius);overflow:hidden;
+  background:var(--surface);border:1px solid var(--border);
+  display:flex;flex-direction:column;align-items:center;
+  padding:14px 10px;text-align:center;gap:8px;
+  cursor:pointer;transition:var(--transition);
+}
+.ad-banner:hover{border-color:var(--gold);box-shadow:var(--gold-glow)}
+.ad-thumb{font-size:28px;margin-bottom:2px}
+.ad-name{font-size:11px;font-weight:700;color:var(--white)}
+.ad-sub{font-size:10px;color:var(--text2);line-height:1.4}
+.ad-cta{
+  font-size:10px;font-weight:700;
+  background:var(--gold);color:#111111;
+  padding:4px 10px;border-radius:6px;margin-top:2px;
+}
+.ad-banner.premium{border-color:rgba(200,168,75,.35);background:linear-gradient(135deg,rgba(200,168,75,.07),var(--surface))}
+
+/* ═══════════════════════════════════════
+   HERO STRIP (compact)
+═══════════════════════════════════════ */
+/* ── BASE HERO ── */
+.hero{
+  border-radius:var(--radius2);
+  margin-bottom:20px;position:relative;overflow:hidden;
+}
+
+/* ── FULL BANNER HERO ── */
+.hero-banner{
+  min-height:340px;
+  display:flex;align-items:stretch;
+  border:none;padding:0;background:none;
+  border-radius:var(--radius2);
+}
+
+/* Background photo — swap <img src> in the HTML to change */
+.hero-bg-img{
+  position:absolute;inset:0;width:100%;height:100%;
+  object-fit:cover;object-position:center 40%;
+  display:block;z-index:0;
+  border-radius:var(--radius2);
+}
+
+/* Gradient overlay for readability */
+.hero-photo-overlay{
+  position:absolute;inset:0;z-index:1;
+  background:linear-gradient(
+    160deg,
+    rgba(0,0,0,0.78) 0%,
+    rgba(0,0,0,0.55) 50%,
+    rgba(0,0,0,0.20) 100%
+  );
+  border-radius:var(--radius2);
+}
+
+/* Content sits above photo + overlay */
+.hero-banner-inner{
+  position:relative;z-index:2;
+  width:100%;padding:32px 36px 30px;
+  display:flex;flex-direction:column;justify-content:center;
+}
+
+.hero-eyebrow-row{
+  display:flex;align-items:center;gap:14px;margin-bottom:16px;flex-wrap:wrap;
+}
+.hero-badge{
+  font-size:10px;font-weight:800;letter-spacing:2px;
+  color:#fff;background:rgba(255,255,255,0.15);
+  backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,0.25);
+  padding:4px 12px;border-radius:20px;text-transform:uppercase;
+}
+.hero-stats-inline{
+  display:flex;gap:16px;font-size:12px;color:rgba(255,255,255,0.70);
+}
+.hero-stats-inline strong{color:#fff;font-weight:700}
+
+.hero-title{
+  font-family:'Playfair Display',serif;
+  font-size:clamp(26px,3.5vw,40px);
+  font-weight:900;color:#fff;
+  line-height:1.12;margin-bottom:8px;
+  text-shadow:0 2px 12px rgba(0,0,0,0.5);
+}
+.hero-title span{color:var(--gold)}
+.hero-sub{
+  font-size:13px;color:rgba(255,255,255,0.75);
+  max-width:480px;line-height:1.6;margin-bottom:22px;
+}
+
+/* HERO SEARCH BAR */
+.hero-search-bar{
+  display:flex;align-items:center;gap:10px;
+  background:rgba(255,255,255,0.12);
+  backdrop-filter:blur(20px) saturate(160%);
+  -webkit-backdrop-filter:blur(20px) saturate(160%);
+  border:1px solid rgba(255,255,255,0.25);
+  border-radius:14px;padding:0 14px;
+  max-width:520px;height:48px;
+  transition:border-color .2s,background .2s;
+}
+.hero-search-bar:focus-within{
+  background:rgba(255,255,255,0.18);
+  border-color:var(--gold);
+  box-shadow:0 0 0 3px rgba(255,221,45,0.18);
+}
+.hero-search-bar input{
+  flex:1;background:none;border:none;outline:none;
+  font-size:14px;color:#fff;
+}
+.hero-search-bar input::placeholder{color:rgba(255,255,255,0.50)}
+.hero-search-btn{
+  background:var(--gold);color:#111;
+  font-size:13px;font-weight:700;
+  padding:7px 18px;border-radius:9px;
+  white-space:nowrap;transition:.2s;flex-shrink:0;
+}
+.hero-search-btn:hover{background:var(--gold2);transform:scale(1.03)}
+
+/* Выпадающие подсказки поиска по всей базе заведений */
+.hero-search-results{
+  position:fixed;
+  background:linear-gradient(155deg, var(--glass-highlight) 0%, var(--glass-bg) 55%, var(--glass-bg) 100%);
+  backdrop-filter:blur(26px) saturate(160%);
+  -webkit-backdrop-filter:blur(26px) saturate(160%);
+  border:1px solid var(--glass-border);
+  border-radius:14px;padding:6px;
+  display:none;flex-direction:column;gap:2px;max-height:340px;overflow-y:auto;
+  box-shadow:var(--shadow2);z-index:999999;
+}
+.hero-search-results.show{display:flex}
+.hsr-item{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:9px;cursor:pointer;transition:var(--transition)}
+.hsr-item:hover{background:var(--gold-dim)}
+.hsr-item-icon{width:30px;height:30px;border-radius:8px;background:var(--gold-dim);color:var(--gold);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.hsr-item-icon i{width:15px;height:15px;stroke:var(--gold)}
+.hsr-item-name{font-size:12px;font-weight:600;color:var(--white)}
+.hsr-item-sub{font-size:10px;color:var(--text3)}
+.hsr-empty{padding:14px;text-align:center;font-size:12px;color:var(--text3)}
+
+/* Legacy hero helpers (kept for compat) */
+.hero-left{flex:1;min-width:0}
+.hero-eyebrow{display:inline-flex;align-items:center;gap:7px;font-size:10px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--gold);margin-bottom:10px}
+
+/* Mobile */
+@media(max-width:700px){
+  .hero-banner{min-height:280px}
+  .hero-banner-inner{padding:24px 18px 22px}
+  .hero-search-bar{max-width:100%}
+}
+/* ═══ CATEGORY TOGGLE BUTTON ═══ */
+@keyframes pulseGlow {
+  0%,100% { box-shadow: 0 0 0 0 rgba(255,221,45,0.0), var(--shadow); }
+  50%      { box-shadow: 0 0 22px 4px rgba(255,221,45,0.22), var(--shadow); }
+}
+@keyframes bounceArrow {
+  0%,100% { transform: translateY(0); }
+  50%      { transform: translateY(4px); }
+}
+.cat-toggle-btn {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 14px;
+  cursor: pointer;
+  user-select: none;
+  width: fit-content;
+  background: var(--surface);
+  border: 1px solid rgba(255,221,45,0.30);
+  border-radius: 14px;
+  padding: 10px 20px;
+  animation: pulseGlow 2.8s ease-in-out infinite;
+  transition: background 0.2s, border-color 0.2s, transform 0.15s;
+}
+.cat-toggle-btn:hover {
+  background: var(--gold-dim);
+  border-color: rgba(255,221,45,0.60);
+  transform: scale(1.02);
+}
+.cat-toggle-text {
+  font-family: 'Playfair Display', serif;
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--white);
+}
+.cat-toggle-arrow {
+  font-size: 13px;
+  color: var(--gold);
+  display: inline-block;
+  transition: transform 0.3s ease;
+  animation: bounceArrow 1.4s ease-in-out infinite;
+}
+/* Light theme adjustments */
+[data-theme="light"] .cat-toggle-btn {
+  border-color: rgba(255,221,45,0.50) !important;
+  background: rgba(255,255,255,0.80) !important;
+}
+[data-theme="light"] .cat-toggle-text { color: #0C0C0C !important; }
+[data-theme="light"] .cat-toggle-arrow { color: #8A6B00 !important; }
+
+/* ═══ EMERGENCY QUICK-CALL PANEL ═══ */
+.emg-dropdown{
+  position:fixed;
+  width:min(300px, calc(100vw - 24px));
+  background:linear-gradient(155deg, rgba(255,255,255,0.14) 0%, rgba(255,59,48,0.10) 55%, rgba(255,59,48,0.08) 100%);
+  backdrop-filter:blur(26px) saturate(160%);
+  -webkit-backdrop-filter:blur(26px) saturate(160%);
+  border:1px solid rgba(255,59,48,0.35);
+  border-radius:var(--radius2);
+  padding:14px;
+  box-shadow:inset 0 1px 1px rgba(255,255,255,0.25), 0 10px 40px rgba(0,0,0,0.45);
+  display:flex;flex-direction:column;gap:8px;
+  opacity:0;visibility:hidden;
+  transform:translateY(10px) scale(0.94);
+  transition:opacity .28s cubic-bezier(0.34,1.56,0.64,1), transform .28s cubic-bezier(0.34,1.56,0.64,1), visibility .28s;
+  z-index:999999;
+}
+.emg-dropdown.show{opacity:1;visibility:visible;transform:translateY(0) scale(1)}
+.emg-head{
+  display:flex;align-items:center;gap:8px;
+  font-size:11px;font-weight:800;letter-spacing:.6px;text-transform:uppercase;
+  color:var(--flag-red);padding:0 2px 8px;
+  border-bottom:1px solid rgba(255,59,48,0.2);margin-bottom:2px;
+}
+.emg-head i{width:15px;height:15px;stroke:var(--flag-red)}
+.emg-row{
+  display:flex;align-items:center;gap:10px;
+  background:rgba(255,255,255,0.06);
+  border:1px solid rgba(255,59,48,0.18);
+  border-radius:12px;padding:9px 11px;
+  transition:var(--transition);
+}
+.emg-row:hover{background:rgba(255,59,48,0.16);border-color:rgba(255,59,48,0.5);transform:translateX(3px)}
+.emg-row-icon{
+  width:32px;height:32px;border-radius:9px;flex-shrink:0;
+  background:rgba(255,59,48,0.16);border:1px solid rgba(255,59,48,0.3);
+  display:flex;align-items:center;justify-content:center;
+}
+.emg-row-icon i{width:16px;height:16px;stroke:var(--flag-red)}
+.emg-row-main{flex:1;min-width:0}
+.emg-row-name{font-size:12px;font-weight:600;color:var(--white)}
+.emg-row-num{font-size:15px;font-weight:800;color:var(--flag-red);letter-spacing:.3px;white-space:nowrap}
+[data-theme="light"] .emg-dropdown{
+  background:linear-gradient(155deg, rgba(255,255,255,0.90) 0%, rgba(255,59,48,0.12) 100%) !important;
+  border-color:rgba(255,59,48,0.4) !important;
+  box-shadow:inset 0 1px 1px rgba(255,255,255,0.7), 0 10px 32px rgba(255,59,48,0.18) !important;
+}
+[data-theme="light"] .emg-row{background:rgba(255,59,48,0.07) !important;border-color:rgba(255,59,48,0.22) !important}
+[data-theme="light"] .emg-row:hover{background:rgba(255,59,48,0.16) !important;border-color:rgba(255,59,48,0.5) !important}
+[data-theme="light"] .emg-row-name{color:#0C0C0C !important}
+[data-theme="light"] .emg-head{color:#D22730 !important;border-bottom-color:rgba(210,39,48,0.25) !important}
+
+.hero-right{display:flex;flex-direction:column;gap:10px;flex-shrink:0}
+.hero-stats{display:flex;gap:20px}
+.hstat{text-align:center}
+.hstat-n{font-family:'Playfair Display',serif;font-size:24px;font-weight:700;color:var(--gold);line-height:1}
+.hstat-l{font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:.8px;margin-top:2px}
+
+/* ═══════════════════════════════════════
+   WIDGET ROW (Weather + Traffic + Exchange)
+═══════════════════════════════════════ */
+.widget-row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-bottom:20px}
+
+.widget{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:var(--radius2);padding:14px 16px;
+  transition:var(--transition);position:relative;overflow:hidden;
+}
+.widget:hover{border-color:var(--border2)}
+.widget-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.widget-label{font-size:10px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;color:var(--text3)}
+.widget-icon{font-size:18px}
+
+/* Weather widget */
+.w-temp{font-family:'Playfair Display',serif;font-size:36px;font-weight:700;color:var(--white);line-height:1}
+.w-city{font-size:12px;color:var(--gold);font-weight:600;margin-bottom:2px}
+.w-desc{font-size:11px;color:var(--text2)}
+.w-row{display:flex;gap:12px;margin-top:8px}
+.w-detail{font-size:10px;color:var(--text3)}
+.w-detail span{color:var(--text2);font-weight:500}
+
+/* Exchange widget */
+.exch-pairs{display:flex;flex-direction:column;gap:7px}
+.exch-pair{display:flex;align-items:center;justify-content:space-between}
+.ep-label{font-size:11px;color:var(--text3)}
+.ep-val{font-size:14px;font-weight:700;color:var(--white)}
+.ep-chg{font-size:10px;font-weight:600}
+.ep-chg.up{color:#4CAF50}.ep-chg.dn{color:#EF5350}
+.ep-divider{height:1px;background:var(--border);margin:2px 0}
+.usdt-row{
+  display:flex;align-items:center;gap:8px;
+  background:var(--bg3);border:1px solid var(--border);
+  border-radius:8px;padding:6px 10px;margin-top:8px;
+  font-size:11px;
+}
+.usdt-logo{font-size:14px}
+.usdt-label{color:var(--text3)}
+.usdt-val{color:var(--gold);font-weight:700;margin-left:auto}
+.usdt-tg{
+  font-size:10px;color:var(--gold);
+  border:1px solid rgba(200,168,75,.3);
+  padding:2px 7px;border-radius:6px;margin-left:auto;
+  cursor:pointer;
+}
+
+/* Traffic widget */
+.traffic-score{font-family:'Playfair Display',serif;font-size:42px;font-weight:900;line-height:1;margin-bottom:4px}
+.ts-1,.ts-2{color:#4CAF50}
+.ts-3,.ts-4{color:#FFC107}
+.ts-5,.ts-6{color:#FF9800}
+.ts-7,.ts-8,.ts-9{color:#EF5350}
+.traffic-desc{font-size:12px;color:var(--text2);margin-bottom:8px}
+.traffic-bars{display:flex;gap:3px;align-items:flex-end;height:28px}
+.tb{width:12px;border-radius:3px 3px 0 0;background:var(--border)}
+.tb.active{background:var(--flag-green)}
+.tb.warn{background:#FFC107}
+.tb.bad{background:#EF5350}
+.traffic-updated{font-size:10px;color:var(--text3);margin-top:6px}
+
+/* ═══════════════════════════════════════
+   CATEGORY TILES ROW
+═══════════════════════════════════════ */
+.cat-tiles{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-bottom:20px}
+.cat-tile{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:var(--radius2);padding:16px 12px;
+  display:flex;flex-direction:column;align-items:center;
+  gap:8px;cursor:pointer;transition:var(--transition);
+  text-align:center;
+}
+.cat-tile:hover,.cat-tile.active{border-color:var(--gold);background:var(--gold-dim)}
+.cat-tile.active .ct-label{color:var(--gold)}
+/* Lucide icon sizes */
+.sb-icon i[data-lucide],.sb-icon svg{width:16px;height:16px;stroke:currentColor;flex-shrink:0}
+.ct-emoji i[data-lucide],.ct-emoji svg{width:28px;height:28px;stroke:currentColor}
+.nav-icon i[data-lucide],.nav-icon svg{width:22px;height:22px;stroke:currentColor}
+.ml-icon i[data-lucide],.ml-icon svg{width:18px;height:18px;stroke:currentColor}
+.lr-icon i[data-lucide],.lr-icon svg{width:20px;height:20px;stroke:currentColor}
+.ph-icon i[data-lucide],.ph-icon svg{width:18px;height:18px;stroke:currentColor}
+.feat-thumb i[data-lucide],.feat-thumb svg{width:52px;height:52px;stroke:rgba(255,255,255,0.5)}
+.exc-thumb i[data-lucide],.exc-thumb svg{width:44px;height:44px;stroke:rgba(255,255,255,0.5)}
+.ad-thumb i[data-lucide],.ad-thumb svg{width:28px;height:28px;stroke:currentColor}
+.biz-icon i[data-lucide],.biz-icon svg{width:36px;height:36px;stroke:var(--gold)}
+.pay-icon i[data-lucide],.pay-icon svg{width:24px;height:24px;stroke:var(--gold)}
+.widget-icon i[data-lucide],.widget-icon svg{width:18px;height:18px;stroke:currentColor}
+.search-circle i[data-lucide],.search-circle svg{width:20px;height:20px;stroke:#0C0C0C;stroke-width:2.5}
+.ct-emoji{font-size:28px}
+.ct-label{font-size:14px;font-weight:600;color:var(--text2);line-height:1.2}
+.ct-count{font-size:10px;color:var(--text3)}
+.cat-tile.special{border-color:rgba(255,59,48,.35) !important;background:rgba(255,59,48,.07) !important}
+.cat-tile.special:hover{border-color:rgba(255,59,48,.6) !important;background:rgba(255,59,48,.13) !important;box-shadow:0 4px 20px rgba(255,59,48,.2) !important}
+.cat-tile.special .ct-label{color:#FF6B60}
+
+/* ═══════════════════════════════════════
+   SECTION HEADERS
+═══════════════════════════════════════ */
+.sec-head{display:flex;align-items:flex-end;justify-content:space-between;margin-bottom:14px;gap:10px}
+.sec-head-left .sec-eyebrow{font-size:14px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--gold);margin-bottom:3px;display:flex;align-items:center;gap:6px}
+.sec-eyebrow::before{content:'';display:inline-block;width:14px;height:2px;background:var(--gold);border-radius:1px}
+.sec-title{font-family:'Playfair Display',serif;font-size:20px;font-weight:700;color:var(--white)}
+.see-all{font-size:12px;color:var(--gold);border:1px solid rgba(200,168,75,.3);padding:5px 14px;border-radius:8px;transition:var(--transition);white-space:nowrap}
+.see-all:hover{background:var(--gold-dim)}
+
+/* ═══════════════════════════════════════
+   FEATURED PLACES — 2 columns large
+═══════════════════════════════════════ */
+.featured-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:20px}
+.feat-card{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:var(--radius2);overflow:hidden;
+  cursor:pointer;transition:var(--transition);position:relative;
+}
+.feat-card:hover{border-color:var(--gold);box-shadow:var(--gold-glow);transform:translateY(-2px)}
+.feat-thumb{
+  height:150px;background:var(--bg3);
+  display:flex;align-items:center;justify-content:center;
+  font-size:48px;position:relative;overflow:hidden;
+}
+.feat-thumb-overlay{position:absolute;inset:0;background:linear-gradient(to top,rgba(12,22,12,.85) 0%,transparent 55%)}
+.feat-cat-badge{
+  position:absolute;top:10px;left:10px;
+  font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;
+  padding:3px 9px;border-radius:12px;
+  background:rgba(0,0,0,.65);border:1px solid rgba(200,168,75,.3);color:var(--gold);
+}
+.feat-status{position:absolute;top:10px;right:10px;font-size:10px;font-weight:700;padding:3px 9px;border-radius:12px}
+.feat-status.open{background:rgba(0,154,68,.8);color:#fff}
+.feat-status.closed{background:rgba(210,39,48,.8);color:#fff}
+.fav-btn{
+  position:absolute;bottom:10px;right:10px;
+  width:28px;height:28px;border-radius:50%;
+  background:rgba(0,0,0,.6);border:1px solid rgba(255,255,255,.1);
+  display:flex;align-items:center;justify-content:center;font-size:14px;
+  transition:var(--transition);z-index:2;
+}
+.fav-btn:hover{background:rgba(200,168,75,.3)}
+.feat-body{padding:13px 14px}
+.feat-name{font-family:'Playfair Display',serif;font-size:16px;font-weight:700;color:var(--white);margin-bottom:5px}
+.feat-meta{display:flex;align-items:center;gap:8px;margin-bottom:6px;flex-wrap:wrap}
+.feat-city{font-size:11px;color:var(--text3)}
+.feat-rating{display:flex;align-items:center;gap:3px;font-size:11px}
+.stars{color:var(--gold)}
+.rcount{color:var(--text3)}
+.feat-desc{font-size:12px;color:var(--text2);line-height:1.5;margin-bottom:10px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.feat-foot{display:flex;align-items:center;justify-content:space-between;padding-top:10px;border-top:1px solid var(--border)}
+.feat-phone{font-size:12px;color:var(--flag-green);font-weight:600}
+.feat-tags{display:flex;gap:5px}
+.tag{font-size:10px;padding:2px 7px;border-radius:8px;background:var(--bg3);color:var(--text3);border:1px solid var(--border)}
+
+/* ═══════════════════════════════════════
+   COMPACT LISTING ROWS
+═══════════════════════════════════════ */
+.list-rows{display:flex;flex-direction:column;gap:8px;margin-bottom:20px}
+.list-row{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:var(--radius);padding:11px 14px;
+  display:flex;align-items:center;gap:12px;
+  cursor:pointer;transition:var(--transition);
+}
+.list-row:hover{border-color:var(--border2);transform:translateX(2px)}
+.lr-icon{width:36px;height:36px;border-radius:9px;background:var(--bg3);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
+.lr-main{flex:1;min-width:0}
+.lr-name{font-size:13px;font-weight:600;color:var(--white);margin-bottom:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lr-sub{font-size:11px;color:var(--text3)}
+.lr-right{text-align:right;flex-shrink:0}
+.lr-phone{font-size:12px;font-weight:600;color:var(--flag-green)}
+.lr-rating{font-size:11px;color:var(--text3);margin-top:2px}
+.lr-status.open{font-size:10px;color:#4CAF50}
+.lr-status.closed{font-size:10px;color:#EF5350}
+
+/* ═══════════════════════════════════════
+   24/7 EMERGENCY WIDGET (compact)
+═══════════════════════════════════════ */
+.emergency-widget{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:var(--radius2);padding:16px;margin-bottom:20px;
+}
+.ew-title{font-size:14px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--flag-red);margin-bottom:12px;display:flex;align-items:center;gap:7px}
+.ew-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.ew-btn{
+  background:var(--bg3);border:1px solid var(--border);
+  border-radius:var(--radius);padding:10px 8px;
+  display:flex;flex-direction:column;align-items:center;gap:5px;
+  text-align:center;cursor:pointer;transition:var(--transition);
+  text-decoration:none;
+}
+.ew-btn:hover{border-color:var(--flag-red);background:rgba(210,39,48,.1)}
+.ew-btn.green:hover{border-color:var(--flag-green);background:rgba(0,154,68,.1)}
+.ew-btn.gold:hover{border-color:var(--gold);background:var(--gold-dim)}
+.ew-emoji{font-size:22px}
+.ew-label{font-size:16px;font-weight:700;color:var(--text2)}
+.ew-num{font-size:12px;color:var(--text3)}
+
+/* ═══════════════════════════════════════
+   TAXI 24/7 COMPACT
+═══════════════════════════════════════ */
+.taxi-compact{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:20px}
+.taxi-mini{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:var(--radius2);padding:13px 14px;
+  position:relative;overflow:hidden;transition:var(--transition);
+}
+.taxi-mini::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--gold),var(--flag-green))}
+.taxi-mini:hover{border-color:var(--gold);transform:translateY(-2px)}
+.tm-badge{display:inline-flex;align-items:center;gap:4px;font-size:9px;font-weight:700;letter-spacing:.8px;color:var(--gold);background:var(--gold-dim);border:1px solid rgba(200,168,75,.3);padding:2px 7px;border-radius:10px;margin-bottom:7px}
+.tm-dot{width:5px;height:5px;border-radius:50%;background:var(--gold);animation:blink 1.5s infinite}
+.tm-name{font-size:13px;font-weight:700;color:var(--white);margin-bottom:2px}
+.tm-city{font-size:11px;color:var(--text3);margin-bottom:8px}
+.tm-phone{font-size:14px;font-weight:700;color:var(--gold);margin-bottom:3px}
+.tm-rating{font-size:11px;color:var(--text3)}
+.call-btn{
+  display:flex;align-items:center;justify-content:center;gap:5px;
+  background:var(--gold);color:#111111;font-weight:700;font-size:12px;
+  padding:7px;border-radius:8px;margin-top:10px;
+  text-decoration:none;transition:var(--transition);
+}
+.call-btn:hover{background:var(--gold2)}
+
+/* ═══════════════════════════════════════
+   PHARMACY ROWS
+═══════════════════════════════════════ */
+.pharm-row{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:var(--radius);padding:12px 14px;
+  display:flex;align-items:center;gap:12px;
+  cursor:pointer;transition:var(--transition);
+}
+.pharm-row:hover{border-color:var(--flag-green);transform:translateX(2px)}
+.ph-icon{width:34px;height:34px;border-radius:8px;background:rgba(0,154,68,.12);border:1px solid rgba(0,154,68,.25);display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0}
+.ph-main{flex:1;min-width:0}
+.ph-name{font-size:13px;font-weight:600;color:var(--white);margin-bottom:2px}
+.ph-addr{font-size:11px;color:var(--text3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ph-right{text-align:right;flex-shrink:0}
+.ph-phone{font-size:12px;font-weight:600;color:var(--flag-green)}
+.ph-status.open{font-size:10px;color:#4CAF50;margin-top:2px}
+.ph-status.closed{font-size:10px;color:#EF5350;margin-top:2px}
+.ph-247{font-size:9px;font-weight:700;background:var(--gold-dim);color:var(--gold);padding:1px 6px;border-radius:6px;border:1px solid rgba(200,168,75,.3)}
+
+/* ═══════════════════════════════════════
+   EXCURSIONS — compact horizontal scroll
+═══════════════════════════════════════ */
+.exc-scroll{display:flex;gap:12px;overflow-x:auto;padding-bottom:6px;margin-bottom:20px;scrollbar-width:none}
+.exc-scroll::-webkit-scrollbar{display:none}
+.exc-card{
+  min-width:220px;background:var(--surface);border:1px solid var(--border);
+  border-radius:var(--radius2);overflow:hidden;
+  cursor:pointer;transition:var(--transition);flex-shrink:0;
+}
+.exc-card:hover{border-color:var(--flag-green);transform:translateY(-2px)}
+.exc-thumb{height:120px;background:var(--bg3);display:flex;align-items:center;justify-content:center;font-size:40px;position:relative;overflow:hidden}
+.exc-overlay{position:absolute;inset:0;background:linear-gradient(to top,rgba(12,22,12,.8),transparent 50%)}
+.exc-price{position:absolute;bottom:8px;right:8px;background:var(--gold);color:#111111;font-size:11px;font-weight:800;padding:3px 8px;border-radius:7px}
+.exc-body{padding:11px 13px}
+.exc-name{font-size:13px;font-weight:700;color:var(--white);margin-bottom:4px}
+.exc-meta{display:flex;gap:8px;font-size:10px;color:var(--text3);margin-bottom:6px}
+.exc-rating{display:flex;align-items:center;gap:3px;font-size:11px}
+.exc-go{font-size:11px;font-weight:600;color:var(--flag-green);margin-top:8px;display:flex;align-items:center;gap:4px}
+
+/* ═══════════════════════════════════════
+   MARKETPLACE PREVIEW
+═══════════════════════════════════════ */
+.market-section{
+  background:linear-gradient(135deg,rgba(200,168,75,.06) 0%,var(--surface) 100%);
+  border:1px solid rgba(200,168,75,.25);
+  border-radius:var(--radius2);padding:20px;margin-bottom:20px;
+}
+.market-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;gap:10px}
+.market-badge{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1.2px;color:var(--gold);background:var(--gold-dim);border:1px solid rgba(200,168,75,.3);padding:3px 10px;border-radius:12px}
+.market-title{font-family:'Playfair Display',serif;font-size:18px;font-weight:700;color:var(--white);margin:6px 0 4px}
+.market-sub{font-size:12px;color:var(--text2);max-width:380px}
+.market-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:14px}
+.market-item{
+  background:var(--bg3);border:1px solid var(--border);
+  border-radius:var(--radius);padding:12px;
+  text-align:center;cursor:pointer;transition:var(--transition);
+}
+.market-item:hover{border-color:var(--gold);background:var(--gold-dim)}
+.mi-thumb{font-size:30px;margin-bottom:6px}
+.mi-name{font-size:11px;font-weight:600;color:var(--white);margin-bottom:3px}
+.mi-price{font-size:13px;font-weight:700;color:var(--gold)}
+.mi-store{font-size:10px;color:var(--text3);margin-top:2px}
+.market-go-btn{
+  display:block;width:100%;
+  background:var(--gold);color:#111111;
+  font-weight:700;font-size:13px;
+  padding:11px;border-radius:10px;
+  text-align:center;margin-top:14px;
+  transition:var(--transition);
+}
+.market-go-btn:hover{background:var(--gold2)}
+
+/* ═══════════════════════════════════════
+   REVIEWS — compact
+═══════════════════════════════════════ */
+.reviews-compact{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:20px}
+.rev-card{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:var(--radius);padding:13px;transition:var(--transition);
+}
+.rev-card:hover{border-color:rgba(200,168,75,.3)}
+.rev-head{display:flex;align-items:center;gap:8px;margin-bottom:7px}
+.rev-avatar{
+  width:28px;height:28px;border-radius:50%;
+  background:var(--bg3);border:1px solid var(--border);
+  display:flex;align-items:center;justify-content:center;
+  font-size:11px;font-weight:700;color:var(--gold);flex-shrink:0;
+}
+.rev-meta{flex:1;min-width:0}
+.rev-name{font-size:11px;font-weight:600;color:var(--white)}
+.rev-date{font-size:10px;color:var(--text3)}
+.rev-place{font-size:11px;color:var(--gold);margin-bottom:4px}
+.rev-stars{color:var(--gold);font-size:11px;margin-bottom:5px}
+.rev-text{font-size:12px;color:var(--text2);line-height:1.5;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.add-review-btn{
+  display:flex;align-items:center;justify-content:center;gap:6px;
+  background:var(--surface);border:1px dashed var(--border2);
+  border-radius:var(--radius);padding:13px;
+  color:var(--text3);font-size:12px;
+  cursor:pointer;transition:var(--transition);
+}
+.add-review-btn:hover{border-color:var(--gold);color:var(--gold)}
+
+/* ═══════════════════════════════════════
+   FOR BUSINESS (bottom strip)
+═══════════════════════════════════════ */
+.biz-strip{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:var(--radius2);padding:20px;
+  display:flex;align-items:center;gap:20px;
+  margin-bottom:20px;
+}
+.biz-icon{font-size:36px;flex-shrink:0}
+.biz-text{flex:1}
+.biz-text h3{font-family:'Playfair Display',serif;font-size:17px;font-weight:700;color:var(--white);margin-bottom:4px}
+.biz-text p{font-size:12px;color:var(--text2);line-height:1.5}
+.biz-cta{background:var(--gold);color:#111111;font-weight:700;font-size:13px;padding:10px 20px;border-radius:9px;white-space:nowrap;flex-shrink:0;transition:var(--transition)}
+.biz-cta:hover{background:var(--gold2)}
+
+/* ═══════════════════════════════════════
+   PAYMENT BUTTON
+═══════════════════════════════════════ */
+.payment-strip{
+  background:var(--bg3);border:1px solid var(--border);
+  border-radius:var(--radius2);padding:16px;
+  margin-bottom:20px;display:flex;align-items:center;gap:14px;
+  flex-wrap:wrap;
+}
+.pay-icon{font-size:24px;flex-shrink:0}
+.pay-text{flex:1;min-width:180px}
+.pay-text h4{font-size:13px;font-weight:700;color:var(--white);margin-bottom:2px}
+.pay-text p{font-size:11px;color:var(--text3)}
+.pay-btns{display:flex;gap:8px;flex-wrap:wrap;flex-shrink:0}
+.pay-btn{font-size:12px;font-weight:600;padding:8px 14px;border-radius:8px;cursor:pointer;transition:var(--transition)}
+.pay-btn-main{background:var(--gold);color:#111111}
+.pay-btn-main:hover{background:var(--gold2)}
+.pay-btn-tg{background:rgba(0,136,204,.2);border:1px solid rgba(0,136,204,.4);color:#29B6F6}
+.pay-btn-tg:hover{background:rgba(0,136,204,.3)}
+.pay-btn-inst{background:rgba(228,64,95,.15);border:1px solid rgba(228,64,95,.35);color:#F06292}
+.pay-btn-inst:hover{background:rgba(228,64,95,.25)}
+
+/* ═══════════════════════════════════════
+   FOOTER
+═══════════════════════════════════════ */
+.footer{background:var(--bg2);border-top:1px solid var(--border);padding:36px 24px 20px}
+.footer-inner{max-width:100%;margin:0 auto}
+.footer-grid{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:32px;margin-bottom:32px}
+.footer-brand p{font-size:12px;color:var(--text2);margin-top:10px;max-width:240px;line-height:1.6}
+.footer-col h4{font-size:10px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--gold);margin-bottom:12px}
+.footer-links{display:flex;flex-direction:column;gap:7px}
+.footer-links a{font-size:12px;color:var(--text3);transition:var(--transition)}
+.footer-links a:hover{color:var(--white)}
+.footer-bottom{border-top:1px solid var(--border);padding-top:18px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;font-size:11px;color:var(--text3)}
+
+/* ═══════════════════════════════════════
+   MODALS
+═══════════════════════════════════════ */
+.overlay{
+  position:fixed;inset:0;z-index:500;
+  background:rgba(0,0,0,.75);backdrop-filter:blur(4px);
+  display:none;align-items:center;justify-content:center;padding:20px;
+}
+.overlay.open{display:flex}
+.modal{
+  background:var(--bg2);border:1px solid var(--border);
+  border-radius:var(--radius2);width:100%;max-width:500px;
+  max-height:90vh;overflow-y:auto;
+  animation:slideUp .25s ease;
+}
+@keyframes slideUp{from{transform:translateY(20px);opacity:0}to{transform:translateY(0);opacity:1}}
+.modal-head{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:18px 20px 0;margin-bottom:14px;
+}
+.modal-title{font-family:'Playfair Display',serif;font-size:19px;font-weight:700;color:var(--white)}
+.modal-x{
+  width:28px;height:28px;border-radius:7px;
+  background:var(--surface);color:var(--text2);
+  display:flex;align-items:center;justify-content:center;font-size:16px;
+  transition:var(--transition);
+}
+.modal-x:hover{background:var(--border);color:var(--white)}
+.modal-body{padding:0 20px 20px}
+.fg{margin-bottom:14px}
+.fg label{display:block;font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.5px;color:var(--text3);margin-bottom:5px}
+.fg input,.fg select,.fg textarea{
+  width:100%;background:var(--surface);border:1px solid var(--border);
+  border-radius:9px;color:var(--text);padding:9px 13px;font-size:13px;outline:none;
+  transition:var(--transition);
+}
+.fg input:focus,.fg select:focus,.fg textarea:focus{border-color:var(--gold)}
+.fg select option{background:var(--bg2)}
+.fg textarea{resize:vertical;min-height:75px}
+.modal-note{font-size:11px;color:var(--text3);margin-bottom:12px;line-height:1.5}
+.modal-submit{
+  width:100%;background:var(--gold);color:#111111;
+  font-weight:700;font-size:14px;padding:12px;border-radius:9px;
+  transition:var(--transition);
+}
+.modal-submit:hover{background:var(--gold2)}
+.star-row{display:flex;gap:6px}
+.star-btn{font-size:22px;cursor:pointer;filter:grayscale(1);opacity:.35;transition:var(--transition)}
+.star-btn.on{filter:grayscale(0);opacity:1}
+
+/* ═══════════════════════════════════════
+   TOAST
+═══════════════════════════════════════ */
+.toast{
+  position:fixed;bottom:20px;left:50%;transform:translateX(-50%) translateY(60px);
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:var(--radius);padding:11px 20px;
+  font-size:13px;color:var(--white);
+  box-shadow:var(--shadow2);opacity:0;transition:.3s ease;
+  z-index:1000;white-space:nowrap;pointer-events:none;
+}
+.toast.show{transform:translateX(-50%) translateY(0);opacity:1}
+
+/* ═══════════════════════════════════════
+   MOBILE MENU
+═══════════════════════════════════════ */
+.mob-menu{
+  display:none;position:fixed;inset:0;z-index:400;
+  background:var(--bg2);padding:60px 0 20px;
+  overflow-y:auto;flex-direction:column;
+}
+.mob-menu.open{display:flex}
+.mob-x{position:absolute;top:14px;right:14px;width:36px;height:36px;border-radius:9px;background:var(--surface);display:flex;align-items:center;justify-content:center;font-size:18px}
+.mob-section{padding:0 14px;margin-bottom:8px}
+.mob-section h3{font-size:10px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--text3);padding:10px 4px 6px}
+.mob-link{display:flex;align-items:center;gap:10px;padding:11px 14px;border-radius:10px;font-size:14px;color:var(--text2);cursor:pointer;transition:var(--transition)}
+.mob-link:hover{background:var(--surface);color:var(--white)}
+.mob-link .ml-icon{font-size:18px;width:24px;text-align:center}
+.mob-link.em{color:#E57373}
+.mob-divider{height:1px;background:var(--border);margin:8px 14px}
+.mob-city-sel{display:flex;flex-direction:column;gap:6px;padding:0 14px;margin-bottom:10px}
+.mob-city-sel label{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.5px;color:var(--text3)}
+.mob-city-sel select{width:100%;background:var(--surface);border:1px solid var(--border);color:var(--text);padding:9px 12px;border-radius:9px;font-size:13px;outline:none}
+
+/* ═══════════════════════════════════════
+   RESPONSIVE BREAKPOINTS
+═══════════════════════════════════════ */
+@media(max-width:1200px){
+  .ad-rail{display:none}
+  .cat-tiles{grid-template-columns:repeat(3,1fr)}
+}
+@media(max-width:960px){
+  .sidebar{display:none}
+  .widget-row{grid-template-columns:1fr 1fr}
+  .taxi-compact{grid-template-columns:1fr 1fr}
+  .featured-grid{grid-template-columns:1fr}
+  .reviews-compact{grid-template-columns:1fr}
+  .market-grid{grid-template-columns:repeat(2,1fr)}
+  .cat-tiles{grid-template-columns:repeat(5,1fr)}
+  .footer-grid{grid-template-columns:1fr 1fr}
+}
+@media(max-width:700px){
+  :root{--topbar-h:36px;--header-h:54px}
+  .topbar-left .exch:not(:first-child){display:none}
+  .topbar-left .traffic{display:none}
+  /* Keep weather widget visible on mobile — move it to right side */
+  .weather-widget{display:flex !important}
+  .header-search{display:none}
+  .header-nav{display:none}
+  .burger{display:flex}
+  .widget-row{grid-template-columns:1fr}
+  .taxi-compact{grid-template-columns:1fr}
+  .ew-grid{grid-template-columns:repeat(4,1fr)}
+  .featured-grid{grid-template-columns:1fr}
+  .market-grid{grid-template-columns:repeat(2,1fr)}
+  .footer-grid{grid-template-columns:1fr;gap:20px}
+  .hero{flex-direction:column;gap:16px}
+  .hero-right{flex-direction:row;justify-content:space-around}
+  .hero-stats{justify-content:center}
+  .biz-strip{flex-direction:column;text-align:center}
+  .payment-strip{flex-direction:column;text-align:center}
+  .main{padding:10px 8px}
+  .reviews-compact{grid-template-columns:1fr}
+
+/* Настройка карусели для заведений на телефонах */
+  #featGrid.featured-grid {
+    display: flex !important; /* Выстраиваем карточки горизонтально */
+    flex-wrap: nowrap !important; /* Запрещаем перенос вниз */
+    overflow-x: auto !important; /* Включаем горизонтальный скролл */
+    scroll-snap-type: x mandatory; /* Мягкое скольжение */
+    gap: 16px !important; /* Промежуток между карточками */
+    padding-bottom: 12px; /* Чтобы теги снизу не прижимались к краю */
+  }
+
+  /* Задаем фиксированную ширину карточкам заведений в карусели на телефоне */
+  #featGrid .feat-card {
+    flex: 0 0 280px !important; /* 280px — отличная ширина для мобильного экрана */
+    scroll-snap-align: start;
+  }
+  /* 1. Ограничиваем такси до 3-х строчек */
+  #taxis-list .list-rows .pharm-row:nth-child(n+4) {
+    display: none !important;
+  }
+
+  /* 2. Настраиваем аптеки под карусель */
+  #pharmacyGrid.taxi-compact {
+    display: flex !important; /* Выстраиваем карточки в одну линию для скролла */
+    flex-wrap: nowrap !important; /* Запрещаем им переноситься на новую строку */
+    overflow-x: auto !important; /* Включаем горизонтальный скролл */
+    scroll-snap-type: x mandatory; /* Делаем плавную доводку при листании */
+    gap: 12px !important; /* Расстояние между карточками */
+    padding-bottom: 8px; /* Небольшой отступ снизу для красоты */
+  }
+
+  /* Чтобы карточки аптек в карусели не сжимались и имели фиксированную ширину */
+  #pharmacyGrid .taxi-mini {
+    flex: 0 0 260px !important; /* 260px — оптимальная ширина карточки на телефоне */
+    scroll-snap-align: start;
+  }
+}
+
+  /* ===== ДОБАВЛЯЮ СТИЛИ ДЛЯ ЭКСТРЕННЫХ СЛУЖБ НА ТЕЛЕФОНЕ ===== */
+  .ew-label {
+    font-size: 13px !important;
+  }
+  .ew-num {
+    font-size: 11px !important;
+  }
+  .ew-emoji {
+    font-size: 24px !important;
+  }
+  .ew-btn {
+    padding: 10px 6px !important;
+    gap: 4px !important;
+  }
+  .ew-title {
+    font-size: 14px !important;
+  }
+  .ew-grid {
+    gap: 6px !important;
+  }
+
+  /* ===== КАТЕГОРИИ — ИСПРАВЛЕННЫЙ БЛОК ===== */
+  .cat-tiles {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    justify-items: center;
+    align-items: stretch;
+  }
+
+  .cat-tile {
+    padding: 12px 6px !important;
+    gap: 4px !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    width: 100% !important;
+    box-sizing: border-box !important;
+  }
+
+  .ct-label {
+    font-size: 11px !important;
+    word-break: break-word !important;
+    text-align: center !important;
+    max-width: 100% !important;
+  }
+
+  .ct-emoji {
+    font-size: 24px !important;
+  }
+
+  .ct-count {
+    font-size: 9px !important;
+  }
+
+/* ===== ДЛЯ САМЫХ МАЛЕНЬКИХ ТЕЛЕФОНОВ ===== */
+@media(max-width:400px){
+  .cat-tiles {
+    grid-template-columns: repeat(2, 1fr) !important;
+  }
+}@media(max-width:400px){
+  .cat-tiles{grid-template-columns:repeat(2,1fr)}
+  .ew-grid{grid-template-columns:repeat(2,1fr)}
+  .hero-stats{flex-wrap:wrap;gap:12px}
+}
+/* Мобильная версия — скрываем блок с пробками */
+@media (max-width: 768px) {
+  .traffic-block {
+    display: none !important;
+  }
+}
+/* ============================================================
+   PREMIUM GLASSMORPHISM — Современный эффект стекла (iOS / T-Bank style)
+   ============================================================ */
+
+/* --- Page background — Tinkoff dark --- */
+html, body {
+  background-color: #0C0C0C !important;
+  min-height: 100% !important;
+  height: auto !important;
+}
+body {
+  background: radial-gradient(ellipse 120% 80% at 50% -10%, rgba(255,221,45,0.07) 0%, transparent 60%), #0C0C0C !important;
+  background-attachment: scroll !important;
+}
+[data-theme="light"], [data-theme="light"] body {
+  background-color: #F2F2F2 !important;
+  background: radial-gradient(ellipse 120% 80% at 50% -10%, rgba(255,221,45,0.10) 0%, transparent 60%), #F2F2F2 !important;
+}
+
+/* ═══ TINKOFF LIQUID GLASS — universal card/tile/surface ═══ */
+.cat-tile, .feat-card, .list-row, .widget, .taxi-mini,
+.pharm-row, .hero, .ad-banner, .rev-card, .biz-strip,
+.payment-strip, .modal, .sidebar, .header, .topbar,
+.ad-rail, .footer, .mob-menu, .market-section {
+  background: rgba(255,255,255,0.055) !important;
+  backdrop-filter: blur(28px) saturate(160%) !important;
+  -webkit-backdrop-filter: blur(28px) saturate(160%) !important;
+  border: 1px solid rgba(255,255,255,0.11) !important;
+  box-shadow: 0 2px 24px rgba(0,0,0,0.35),
+              inset 0 1px 0 rgba(255,255,255,0.10) !important;
+  transition: all 0.28s cubic-bezier(0.25,1,0.5,1) !important;
+}
+.cat-tile:hover, .feat-card:hover, .taxi-mini:hover,
+.pharm-row:hover, .list-row:hover, .ad-banner:hover, .rev-card:hover {
+  background: rgba(255,255,255,0.10) !important;
+  border: 1px solid rgba(255,221,45,0.30) !important;
+  box-shadow: 0 8px 36px rgba(0,0,0,0.40),
+              inset 0 1px 0 rgba(255,255,255,0.16),
+              0 0 0 0.5px rgba(255,221,45,0.15) !important;
+  transform: translateY(-3px) !important;
+}
+[data-theme="light"] .cat-tile,
+[data-theme="light"] .feat-card,
+[data-theme="light"] .list-row,
+[data-theme="light"] .widget,
+[data-theme="light"] .taxi-mini,
+[data-theme="light"] .pharm-row,
+[data-theme="light"] .hero,
+[data-theme="light"] .ad-banner,
+[data-theme="light"] .rev-card,
+[data-theme="light"] .biz-strip,
+[data-theme="light"] .payment-strip,
+[data-theme="light"] .modal,
+[data-theme="light"] .sidebar,
+[data-theme="light"] .header,
+[data-theme="light"] .topbar,
+[data-theme="light"] .market-section {
+  background: rgba(255,255,255,0.62) !important;
+  backdrop-filter: blur(28px) saturate(180%) !important;
+  -webkit-backdrop-filter: blur(28px) saturate(180%) !important;
+  border: 1px solid rgba(0,0,0,0.07) !important;
+  box-shadow: 0 2px 20px rgba(0,0,0,0.07),
+              inset 0 1px 0 rgba(255,255,255,0.80) !important;
+}
+[data-theme="light"] .cat-tile:hover,
+[data-theme="light"] .feat-card:hover,
+[data-theme="light"] .taxi-mini:hover,
+[data-theme="light"] .pharm-row:hover {
+  background: rgba(255,255,255,0.95) !important;
+  border: 1px solid rgba(204,136,0,0.35) !important;
+  box-shadow: 0 8px 32px rgba(100,60,0,0.12) !important;
+  transform: translateY(-3px) !important;
+}
+
+/* ── LIGHT THEME — targeted overrides (variables handle most text automatically) ── */
+
+/* Glass card surfaces */
+[data-theme="light"] .cat-tile,
+[data-theme="light"] .feat-card,
+[data-theme="light"] .list-row,
+[data-theme="light"] .widget,
+[data-theme="light"] .taxi-mini,
+[data-theme="light"] .pharm-row,
+[data-theme="light"] .rev-card,
+[data-theme="light"] .biz-strip,
+[data-theme="light"] .payment-strip,
+[data-theme="light"] .market-section,
+[data-theme="light"] .ad-banner {
+  background: rgba(255,255,255,0.72) !important;
+  border: 1px solid rgba(0,0,0,0.07) !important;
+  box-shadow: 0 2px 12px rgba(0,0,0,0.06), inset 0 1px 0 rgba(255,255,255,0.90) !important;
+}
+
+/* Hover states */
+[data-theme="light"] .cat-tile:hover,
+[data-theme="light"] .feat-card:hover,
+[data-theme="light"] .taxi-mini:hover,
+[data-theme="light"] .pharm-row:hover,
+[data-theme="light"] .list-row:hover,
+[data-theme="light"] .rev-card:hover,
+[data-theme="light"] .ad-banner:hover {
+  background: rgba(255,255,255,0.95) !important;
+  border-color: rgba(255,221,45,0.45) !important;
+  box-shadow: 0 6px 24px rgba(0,0,0,0.10) !important;
+  transform: translateY(-3px) !important;
+}
+
+/* Active category tile */
+[data-theme="light"] .cat-tile.active {
+  border-color: rgba(255,221,45,0.60) !important;
+  background: rgba(255,221,45,0.12) !important;
+  box-shadow: 0 0 0 1px rgba(255,221,45,0.30), 0 4px 16px rgba(255,221,45,0.15) !important;
+}
+[data-theme="light"] .cat-tile.active .ct-label { color: #8A6B00 !important; }
+
+/* Header / topbar / sidebar */
+[data-theme="light"] .header,
+[data-theme="light"] .topbar {
+  background: rgba(250,250,250,0.88) !important;
+  border-color: rgba(0,0,0,0.08) !important;
+}
+[data-theme="light"] .sidebar,
+[data-theme="light"] .ad-rail {
+  background: rgba(250,250,250,0.85) !important;
+  border-color: rgba(0,0,0,0.07) !important;
+}
+[data-theme="light"] .footer {
+  background: #FAFAFA !important;
+  border-top-color: rgba(0,0,0,0.07) !important;
+}
+
+/* Gold accent stays readable on light bg */
+[data-theme="light"] #w-temp { color: #8A6B00 !important; }
+[data-theme="light"] .sec-eyebrow { color: #8A6B00 !important; }
+[data-theme="light"] .sec-eyebrow::before { background: #8A6B00 !important; }
+[data-theme="light"] .see-all { color: #8A6B00 !important; border-color: rgba(138,107,0,0.30) !important; }
+[data-theme="light"] .see-all:hover { background: rgba(255,221,45,0.12) !important; }
+[data-theme="light"] .market-badge,
+[data-theme="light"] .feat-cat-badge { color: #8A6B00 !important; background: rgba(255,221,45,0.15) !important; border-color: rgba(255,221,45,0.30) !important; }
+[data-theme="light"] .tm-badge { color: #8A6B00 !important; background: rgba(255,221,45,0.12) !important; border-color: rgba(255,221,45,0.25) !important; }
+[data-theme="light"] .sb-item.active { background: rgba(255,221,45,0.15) !important; color: #8A6B00 !important; }
+[data-theme="light"] .sb-item.active::before { background: #8A6B00 !important; }
+[data-theme="light"] .ph-247 { background: rgba(255,221,45,0.12) !important; color: #8A6B00 !important; border-color: rgba(255,221,45,0.25) !important; }
+[data-theme="light"] .hstat-n { color: #8A6B00 !important; }
+[data-theme="light"] .logo-text .ls { color: #8A6B00 !important; }
+
+/* Buttons stay dark+yellow */
+[data-theme="light"] .call-btn,
+[data-theme="light"] .market-go-btn,
+[data-theme="light"] .modal-submit,
+[data-theme="light"] .biz-cta,
+[data-theme="light"] .pay-btn-main,
+[data-theme="light"] .search-go { background: #FFDD2D !important; color: #111 !important; }
+[data-theme="light"] .search-circle { background: #FFDD2D !important; }
+[data-theme="light"] .search-circle svg,
+[data-theme="light"] .search-circle i { stroke: #111 !important; }
+
+/* Mobile menu */
+[data-theme="light"] .mob-menu { background: #FAFAFA !important; }
+[data-theme="light"] .mob-link { color: rgba(0,0,0,0.65) !important; }
+[data-theme="light"] .mob-link:hover { background: rgba(0,0,0,0.05) !important; color: #0C0C0C !important; }
+
+/* Bottom nav */
+[data-theme="light"] .bottom-nav {
+  background: rgba(255,255,255,0.85) !important;
+  border-top: 1px solid rgba(0,0,0,0.07) !important;
+  box-shadow: 0 -4px 24px rgba(0,0,0,0.06) !important;
+}
+[data-theme="light"] .nav-item.active .nav-label { color: #8A6B00 !important; }
+[data-theme="light"] .nav-item.active::after { background: #8A6B00 !important; }
+
+/* Forms */
+[data-theme="light"] .fg input,
+[data-theme="light"] .fg select,
+[data-theme="light"] .fg textarea {
+  background: rgba(255,255,255,0.85) !important;
+  color: #0C0C0C !important;
+  border-color: rgba(0,0,0,0.12) !important;
+}
+[data-theme="light"] .city-sel { background: rgba(255,255,255,0.80) !important; color: #0C0C0C !important; border-color: rgba(0,0,0,0.10) !important; }
+[data-theme="light"] .header-search { background: rgba(255,255,255,0.85) !important; border-color: rgba(0,0,0,0.10) !important; }
+[data-theme="light"] .header-search input { color: #0C0C0C !important; }
+[data-theme="light"] .header-search input::placeholder { color: rgba(0,0,0,0.38) !important; }
+
+/* Tags */
+[data-theme="light"] .tag { background: rgba(0,0,0,0.05) !important; color: rgba(0,0,0,0.55) !important; border-color: rgba(0,0,0,0.08) !important; }
+
+/* Announcement banners */
+[data-theme="light"] .site-announcement.info { background: rgba(10,132,255,0.12) !important; color: #004FC4 !important; }
+[data-theme="light"] .site-announcement.warning { background: rgba(255,149,0,0.12) !important; color: #7A4500 !important; }
+[data-theme="light"] .site-announcement.urgent { background: rgba(200,0,0,0.10) !important; color: #900000 !important; }
+
+/* Scrollbar */
+[data-theme="light"] ::-webkit-scrollbar-track { background: #EFEFEF !important; }
+[data-theme="light"] ::-webkit-scrollbar-thumb { background: rgba(0,0,0,0.15) !important; }
+
+/* Floating hover for desktop */
+@media (hover: hover) {
+  .cat-tile:hover, .feat-card:hover, .list-row:hover,
+  .widget:hover, .taxi-mini:hover, .pharm-row:hover,
+  .ad-banner:hover, .rev-card:hover {
+    transition: transform 0.25s cubic-bezier(0.25,1,0.5,1),
+                box-shadow 0.25s ease,
+                border-color 0.25s ease !important;
+  }
+}
+
+/* Yellow glow on active/selected elements */
+.cat-tile.active, .cat-tile.active:hover {
+  border-color: rgba(255,221,45,0.55) !important;
+  background: rgba(255,221,45,0.10) !important;
+  box-shadow: 0 0 0 1px rgba(255,221,45,0.25),
+              0 4px 24px rgba(255,221,45,0.15) !important;
+}
+/* ═══════════════════════════════════════
+   НИЖНИЙ ТАБ-БАР (Премиальный iOS/Telegram)
+═══════════════════════════════════════ */
+
+/* ---- Сам бар ---- */
+.bottom-nav {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 999;
+  display: flex;
+  justify-content: space-around;
+  align-items: center;
+  height: 72px;
+  background: rgba(18,18,18,0.65);
+  backdrop-filter: blur(32px) saturate(160%);
+  -webkit-backdrop-filter: blur(32px) saturate(160%);
+  border-top: 1px solid rgba(255,255,255,0.09);
+  box-shadow: 0 -2px 24px rgba(0,0,0,0.45), inset 0 1px 0 rgba(255,255,255,0.07);
+  padding: 0 8px 0px;                  /* Убрали нижний паддинг, чтобы не было белой полосы */
+  box-sizing: border-box !important;
+}
+
+/* ---- Каждая кнопка ---- */
+.nav-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  cursor: pointer;
+  padding: 4px 12px;
+  border-radius: 16px;
+  min-width: 56px;
+  position: relative;
+  -webkit-tap-highlight-color: transparent;
+  
+  /* Важно: CSS теперь НЕ мешает JavaScript плавно управлять кнопкой */
+  transition: transform 0.25s cubic-bezier(0.25, 1, 0.5, 1), 
+              opacity 0.25s cubic-bezier(0.25, 1, 0.5, 1);
+  will-change: transform, opacity;
+}
+
+.nav-icon {
+  font-size: 24px;
+  line-height: 1.2;
+  transition: transform 0.25s cubic-bezier(0.25, 1, 0.5, 1);
+}
+
+.nav-label {
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--text2);
+  letter-spacing: 0.3px;
+  transition: color 0.25s ease;
+}
+
+/* ---- Активная кнопка ---- */
+.nav-item.active .nav-label {
+  color: var(--gold);
+}
+.nav-item.active .nav-icon {
+  transform: scale(1.1);
+}
+.nav-item.active::after {
+  content: '';
+  position: absolute;
+  top: -1px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 20px;
+  height: 3px;
+  background: var(--gold);
+  border-radius: 2px;
+}
+
+/* ---- Кнопка поиска в кружке ---- */
+.nav-item-search {
+  margin-top: 0 !important; /* Убрали минус-маргин, ломающий верстку */
+}
+.search-circle {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--gold);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 20px rgba(200, 168, 75, 0.4);
+  
+  transform: translateY(-14px); /* Поднимаем кружок красиво и безопасно */
+  transition: transform 0.25s cubic-bezier(0.25, 1, 0.5, 1), 
+              box-shadow 0.25s ease;
+}
+.search-circle .nav-icon {
+  font-size: 26px;
+  line-height: 1;
+  color: #111111;
+}
+
+/* ---- Активный поиск ---- */
+.nav-item-search.active .search-circle {
+  background: var(--gold2);
+  box-shadow: 0 4px 30px rgba(200, 168, 75, 0.7);
+}
+.nav-item-search.active .nav-label {
+  color: var(--gold);
+}
+
+/* ---- Светлая тема ---- */
+[data-theme="light"] .bottom-nav {
+  background: rgba(255, 255, 255, 0.45);
+  backdrop-filter: blur(25px);
+  -webkit-backdrop-filter: blur(25px);
+  border-top: 1px solid rgba(0, 0, 0, 0.06);
+  box-shadow: 0 -4px 30px rgba(0, 0, 0, 0.06);
+}
+[data-theme="light"] .search-circle {
+  background: var(--gold);
+  box-shadow: 0 4px 20px rgba(200, 168, 75, 0.3);
+}
+[data-theme="light"] .nav-item.active .nav-label {
+  color: var(--gold);
+}
+[data-theme="light"] .nav-item.active::after {
+  background: var(--gold);
+}
+
+/* ---- Адаптив: на телефонах показываем и даем отступ ---- */
+@media (max-width: 768px) {
+  body {
+    padding-bottom: 80px !important;
+  }
+  .bottom-nav {
+    display: flex !important;
+  }
+}
+
+/* ---- На ПК бар полностью скрыт ---- */
+@media (min-width: 769px) {
+  .bottom-nav {
+    display: none !important;
+  }
+  body {
+    padding-bottom: 0 !important;
+  }
+}
+/* ============================================================
+   ═══ ФИКС: ЧТОБЫ МЕНЮ НЕ ПЕРЕКРЫВАЛО НИЖНИЙ БАР ═══
+   ============================================================ */
+
+/* 1. Для мобильного меню (которое выезжает по трем точкам) */
+.mob-menu {
+  padding-bottom: 80px !important;  /* Отступ снизу, чтобы последний пункт не прятался за баром */
+  box-sizing: border-box !important;
+}
+
+/* 2. Для бокового сайдбара (на случай, если он тоже перекрывается) */
+.sidebar {
+  padding-bottom: 80px !important;
+  box-sizing: border-box !important;
+}
+
+/* 3. Чтобы страница не прокручивалась ниже, чем надо */
+body {
+  overflow-x: hidden !important;    /* Убираем горизонтальный скролл */
+  /* max-height removed — was clipping page content */
+}
+/* ============================================================
+   ═══ БЛОКИРУЕМ СКРОЛЛ СТРАНИЦЫ, КОГДА ОТКРЫТО МЕНЮ ═══
+   ============================================================ */
+
+/* Когда меню открыто — запрещаем странице крутиться */
+body.menu-open {
+  overflow: hidden !important;
+  height: 100% !important;
+  position: fixed !important;  /* Это фиксирует страницу, чтобы она не двигалась */
+  width: 100% !important;
+}
+
+/* А самому меню разрешаем скроллиться внутри */
+.mob-menu.open {
+  overflow-y: auto !important;
+  -webkit-overflow-scrolling: touch !important; /* Плавный скролл на iPhone */
+  overscroll-behavior: contain !important;      /* Не передаём скролл родителю */
+}
+/* Когда меню открыто — фиксируем страницу */
+body.menu-open {
+  overflow: hidden !important;
+  position: fixed !important;
+  width: 100% !important;
+  height: 100% !important;
+}
+
+/* Самому меню разрешаем крутиться */
+.mob-menu.open {
+  overflow-y: auto !important;
+  -webkit-overflow-scrolling: touch !important;
+  overscroll-behavior: contain !important;
+  height: 100% !important;
+  padding-bottom: 80px !important;
+  box-sizing: border-box !important;
+}
+
+/* --- СТИЛИ ДЛЯ ФИЛЬТРОВ ПОИСКА (под общий стиль сайта) --- */
+.filter-wrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+  margin-right: 8px;
+}
+.filter-btn {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  padding: 8px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  color: var(--gold);
+  transition: var(--transition);
+}
+.filter-btn i, .filter-btn svg { width:18px;height:18px; stroke:var(--gold) }
+.filter-btn:hover{ border-color: var(--gold); background: var(--gold-dim); }
+.filter-btn:active{ transform: scale(0.88); }
+
+/* ВАЖНО: position: fixed вместо absolute — уходим от обрезки overflow:hidden */
+.filter-dropdown {
+  position: fixed;
+  top: 0; left: 0; /* реальные координаты подставит JS */
+  width: auto;
+  min-width: 420px;
+  max-width: min(520px, calc(100vw - 24px));
+
+  background: linear-gradient(155deg, var(--glass-highlight) 0%, var(--glass-bg) 55%, var(--glass-bg) 100%);
+  backdrop-filter: blur(25px) saturate(160%);
+  -webkit-backdrop-filter: blur(25px) saturate(160%);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius2);
+  padding: 12px 18px;
+  box-shadow:
+    inset 0 1px 1px rgba(255,255,255,0.35),
+    var(--shadow2);
+
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(8px) scale(0.98);
+  transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+  z-index: 999999 !important;
+}
+.filter-dropdown.show {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0) scale(1);
+}
+
+.filter-group {
+  margin-bottom: 0 !important;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+.filter-group label {
+  font-family: 'Inter', sans-serif;
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--text3);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  white-space: nowrap;
+}
+.city-badge {
+  background: var(--gold-dim);
+  color: var(--gold);
+  font-weight: 600;
+  width: 100%;
+  box-sizing: border-box;
+  text-align: center;
+  border: 1px solid rgba(255,221,45,0.25);
+  padding: 6px 8px;
+  font-size: 12px;
+  border-radius: 8px;
+}
+.rating-options { display: flex; gap: 6px; }
+.rating-chip {
+  flex: 1;
+  text-align: center;
+  font-weight: 600;
+  color: var(--text2);
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  cursor: pointer;
+  transition: 0.2s cubic-bezier(0.25, 1, 0.5, 1);
+  padding: 6px 4px;
+  font-size: 11px;
+  border-radius: 8px;
+}
+.rating-chip:hover{ border-color: var(--gold); color: var(--gold); }
+.rating-chip.active {
+  background: var(--gold);
+  color: #111;
+  border-color: var(--gold);
+  transform: scale(1.05);
+  box-shadow: var(--gold-glow);
+}
+#priceFilter {
+  width: 100%;
+  border: 1px solid var(--border);
+  background: var(--bg3);
+  color: var(--text);
+  outline: none;
+  font-weight: 500;
+  appearance: none;
+  transition: var(--transition);
+  padding: 6px 8px;
+  font-size: 12px;
+  border-radius: 8px;
+}
+#priceFilter:focus { border-color: var(--gold); box-shadow: 0 0 0 3px var(--gold-dim); }
+
+@media (max-width: 768px) {
+  .filter-dropdown { gap: 8px; padding: 10px; }
+  .filter-group label { display: none; }
+}
+
+</style>
+</head>
+<body>
+
+<!-- ═══ ANNOUNCEMENT BANNER — shown when admin posts an announcement ═══ -->
+<div class="site-announcement" id="siteAnnouncement"></div>
+
+<!-- ═══ TOPBAR ═══ -->
+<div class="topbar">
+  <div class="topbar-left">
+    <a class="weather-widget" id="weatherWidget" href="https://yandex.ru/pogoda/sukhum" target="_blank" rel="noopener" title="Яндекс Погода — Сухум">
+      <span id="w-icon">—</span>
+      <span id="w-temp">—</span>
+      <span id="w-desc">Погода</span>
+    </a>
+    <div class="city-sel-wrap">
+      <span class="city-sel-icon"><i data-lucide="map-pin" style="width:11px;height:11px;vertical-align:middle;stroke:var(--text3)"></i></span>
+      <select class="city-sel" id="globalCity" onchange="setGlobalCity(this.value)">
+        <option value="">Весь Апсны</option>
+        <option value="sukhum">Сухум</option>
+        <option value="gagra">Гагра</option>
+        <option value="gudauta">Гудаута</option>
+        <option value="novy-afon">Новый Афон</option>
+        <option value="pitsunda">Пицунда</option>
+        <option value="ochamchyra">Очамчыра</option>
+        <option value="tkuarchal">Ткуарчал</option>
+      </select>
+    </div>
+  </div>
+  <div class="topbar-right">
+    <div class="topbar-social">
+      <a class="soc-btn" href="https://www.instagram.com/apsny_gid" target="_blank" rel="noopener" title="Instagram">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg>
+      </a>
+      <a class="soc-btn" href="https://t.me/apsnyGidBot" target="_blank" rel="noopener" title="Telegram">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.373 0 0 5.373 0 12s5.373 12 12 12 12-5.373 12-12S18.627 0 12 0zm5.894 8.221-1.97 9.28c-.145.658-.537.818-1.084.508l-3-2.21-1.447 1.394c-.16.16-.295.295-.605.295l.213-3.053 5.56-5.023c.242-.213-.054-.333-.373-.12L8.317 14.337l-2.963-.924c-.643-.204-.657-.643.136-.953l11.57-4.461c.537-.194 1.006.131.834.222z"/></svg>
+      </a>
+      <a class="soc-btn" href="#" title="Поддержка" onclick="openModal('supportModal')"><i data-lucide="message-circle"></i></a>
+    </div>
+    <button class="theme-toggle" id="themeToggleBtn" onclick="toggleTheme()" title="Сменить тему">☀️</button>
+  </div>
+</div>
+
+<!-- ═══ HEADER ═══ -->
+<header class="header">
+  <a href="#" class="logo">
+    <div class="logo-mark">А</div>
+    <div class="logo-text">
+      <div class="lt">Prizrac</div>
+      <div class="ls">Цифровой справочник</div>
+    </div>
+  </a>
+  
+  <nav class="header-nav">
+    <a href="index.html" class="hn active">Главная</a>
+    <a href="category.html?cat=taxi" class="hn">Такси 24/7</a>
+    <a href="category.html?cat=health" class="hn">Здоровье</a>
+    <a href="category.html?cat=tour" class="hn">Экскурсии</a>
+    <a href="category.html?cat=cafe" class="hn">Кафе</a>
+    <a href="#marketplace" class="hn hn-market" onclick="openMarketplace(); return false;"><i data-lucide="shopping-cart"></i> Маркетплейс</a>
+    <a href="#for-business" class="hn hn-biz">Для бизнеса</a>
+  </nav>
+  <button class="burger" onclick="toggleMobMenu()">
+    <span></span><span></span><span></span>
+  </button>
+</header>
+
+<!-- ═══ MOBILE MENU ═══ -->
+<div class="mob-menu" id="mobMenu">
+  <button class="mob-x" onclick="toggleMobMenu()">✕</button>
+  <div class="mob-city-sel">
+    <label><i data-lucide="map-pin" style="width:11px;height:11px;vertical-align:middle;stroke:var(--text3)"></i> Ваш город</label>
+    <select onchange="setGlobalCity(this.value)">
+      <option value="">Весь Апсны</option>
+      <option value="sukhum">Сухум</option>
+      <option value="gagra">Гагра</option>
+      <option value="gudauta">Гудаута</option>
+      <option value="novy-afon">Новый Афон</option>
+      <option value="pitsunda">Пицунда</option>
+      <option value="ochamchyra">Очамчыра</option>
+      <option value="tkuarchal">Ткуарчал</option>
+    </select>
+  </div>
+  <div class="mob-section">
+    <h3>Категории</h3>
+    <a href="category.html?cat=all" class="mob-link" onclick="toggleMobMenu()"><span class="ml-icon"><i data-lucide="grid-3x3"></i></span> Все категории</a>
+    <a href="category.html?cat=cafe" class="mob-link" onclick="toggleMobMenu()"><span class="ml-icon"><i data-lucide="coffee"></i></span> Кафе и рестораны</a>
+    <a href="category.html?cat=shop" class="mob-link" onclick="toggleMobMenu()"><span class="ml-icon"><i data-lucide="shopping-bag"></i></span> Магазины и рынки</a>
+    <a href="category.html?cat=taxi" class="mob-link" onclick="toggleMobMenu()"><span class="ml-icon"><i data-lucide="car"></i></span> Такси</a>
+    <a href="category.html?cat=health" class="mob-link" onclick="toggleMobMenu()"><span class="ml-icon"><i data-lucide="stethoscope"></i></span> Здоровье</a>
+    <a href="category.html?cat=tour" class="mob-link" onclick="toggleMobMenu()"><span class="ml-icon"><i data-lucide="landmark"></i></span> Экскурсии и культура</a>
+    <a href="category.html?cat=hotel" class="mob-link" onclick="toggleMobMenu()"><span class="ml-icon"><i data-lucide="building-2"></i></span> Гостиницы и санатории</a>
+    <a href="category.html?cat=service" class="mob-link" onclick="toggleMobMenu()"><span class="ml-icon"><i data-lucide="wrench"></i></span> Услуги и сервис</a>
+    <a href="category.html?cat=entertain" class="mob-link" onclick="toggleMobMenu()"><span class="ml-icon"><i data-lucide="waves"></i></span> Развлечения, пляжи и спорт</a>
+    <a href="category.html?cat=auto" class="mob-link" onclick="toggleMobMenu()"><span class="ml-icon"><i data-lucide="car-front"></i></span> Авто и транспорт</a>
+    <a href="category.html?cat=education" class="mob-link" onclick="toggleMobMenu()"><span class="ml-icon"><i data-lucide="graduation-cap"></i></span> Образование</a>
+  </div>
+  <div class="mob-divider"></div>
+  <div class="mob-section">
+    <h3>Экстренные службы</h3>
+    <a class="mob-link em" href="tel:112"><span class="ml-icon"><i data-lucide="siren"></i></span> 112 — Экстренный вызов</a>
+    <a class="mob-link em" href="tel:102"><span class="ml-icon"><i data-lucide="shield"></i></span> 102 — Полиция</a>
+    <a class="mob-link em" href="tel:103"><span class="ml-icon"><i data-lucide="heart-pulse"></i></span> 103 — Скорая помощь</a>
+    <a class="mob-link em" href="tel:101"><span class="ml-icon"><i data-lucide="flame"></i></span> 101 — Пожарная</a>
+  </div>
+  <div class="mob-divider"></div>
+  <div class="mob-section">
+    <div class="mob-link" onclick="openMarketplace();toggleMobMenu()"><span class="ml-icon"><i data-lucide="shopping-cart"></i></span> Маркетплейс</div>
+    <div class="mob-link" onclick="openClassifieds();toggleMobMenu()"><span class="ml-icon"><i data-lucide="megaphone"></i></span> Объявления</div>
+    <div class="mob-link" onclick="openModal('bizModal');toggleMobMenu()"><span class="ml-icon"><i data-lucide="building"></i></span> Для бизнеса</div>
+    <a class="mob-link" href="#"><span class="ml-icon"><i data-lucide="instagram"></i></span> Instagram</a>
+    <a class="mob-link" href="#"><span class="ml-icon"><i data-lucide="send"></i></span> Telegram</a>
+  </div>
+</div>
+
+<!-- ═══ EMERGENCY QUICK-CALL PANEL ═══ -->
+<div class="emg-dropdown" id="emgDropdown">
+  <div class="emg-head"><i data-lucide="siren"></i> Экстренные службы</div>
+  <a class="emg-row" href="tel:112">
+    <span class="emg-row-icon"><i data-lucide="siren"></i></span>
+    <span class="emg-row-main"><span class="emg-row-name">Единый номер</span></span>
+    <span class="emg-row-num">112</span>
+  </a>
+  <a class="emg-row" href="tel:102">
+    <span class="emg-row-icon"><i data-lucide="shield"></i></span>
+    <span class="emg-row-main"><span class="emg-row-name">Полиция</span></span>
+    <span class="emg-row-num">102</span>
+  </a>
+  <a class="emg-row" href="tel:103">
+    <span class="emg-row-icon"><i data-lucide="heart-pulse"></i></span>
+    <span class="emg-row-main"><span class="emg-row-name">Скорая помощь</span></span>
+    <span class="emg-row-num">103</span>
+  </a>
+  <a class="emg-row" href="tel:101">
+    <span class="emg-row-icon"><i data-lucide="flame"></i></span>
+    <span class="emg-row-main"><span class="emg-row-name">Пожарная служба</span></span>
+    <span class="emg-row-num">101</span>
+  </a>
+</div>
+
+<div class="layout">
+
+<!-- LEFT SIDEBAR -->
+<aside class="sidebar">
+  <div class="sb-section">
+    <div class="sb-title">Категории</div>
+    <a href="category.html?cat=all" class="sb-item active"><span class="sb-icon"><i data-lucide="grid-3x3"></i></span> Все<span class="sb-count">1.2к</span></a>
+    <a href="category.html?cat=cafe" class="sb-item"><span class="sb-icon"><i data-lucide="coffee"></i></span> Кафе и рестораны<span class="sb-count">180</span></a>
+    <a href="category.html?cat=shop" class="sb-item"><span class="sb-icon"><i data-lucide="shopping-bag"></i></span> Магазины и рынки<span class="sb-count">340</span></a>
+    <a href="category.html?cat=taxi" class="sb-item"><span class="sb-icon"><i data-lucide="car"></i></span> Такси<span class="sb-count">48</span></a>
+    <a href="category.html?cat=health" class="sb-item"><span class="sb-icon"><i data-lucide="stethoscope"></i></span> Здоровье<span class="sb-count">52</span></a>
+    <a href="category.html?cat=tour" class="sb-item"><span class="sb-icon"><i data-lucide="landmark"></i></span> Экскурсии и культура<span class="sb-count">87</span></a>
+    <a href="category.html?cat=hotel" class="sb-item"><span class="sb-icon"><i data-lucide="building-2"></i></span> Гостиницы и санатории<span class="sb-count">61</span></a>
+    <a href="category.html?cat=service" class="sb-item"><span class="sb-icon"><i data-lucide="wrench"></i></span> Услуги и сервис<span class="sb-count">298</span></a>
+    <a href="category.html?cat=entertain" class="sb-item"><span class="sb-icon"><i data-lucide="waves"></i></span> Развлечения, пляжи и спорт<span class="sb-count">94</span></a>
+    <a href="category.html?cat=auto" class="sb-item"><span class="sb-icon"><i data-lucide="car-front"></i></span> Авто и транспорт<span class="sb-count">31</span></a>
+    <a href="category.html?cat=education" class="sb-item"><span class="sb-icon"><i data-lucide="graduation-cap"></i></span> Образование<span class="sb-count">17</span></a>
+  </div>
+  <div class="sb-divider"></div>
+  <div class="sb-section">
+    <a href="#" class="sb-item marketplace" onclick="openMarketplace();return false;"><span class="sb-icon"><i data-lucide="shopping-cart"></i></span> Маркетплейс <span style="color:var(--gold)">★</span></a>
+    <a href="#" class="sb-item marketplace" onclick="openClassifieds();return false;"><span class="sb-icon"><i data-lucide="megaphone"></i></span> Объявления</a>
+  </div>
+  <div class="sb-divider"></div>
+    <div class="sb-section">
+      <div class="sb-title"><i data-lucide="phone-call"></i> Экстренно</div>
+      <a class="sb-item emergency" href="tel:112"><span class="sb-icon"><i data-lucide="siren"></i></span> 112 — Единый</a>
+      <a class="sb-item emergency" href="tel:102"><span class="sb-icon"><i data-lucide="shield"></i></span> 102 — Полиция</a>
+      <a class="sb-item emergency" href="tel:103"><span class="sb-icon"><i data-lucide="heart-pulse"></i></span> 103 — Скорая</a>
+      <a class="sb-item emergency" href="tel:101"><span class="sb-icon"><i data-lucide="flame"></i></span> 101 — Пожарная</a>
+    </div>
+    <div class="sb-divider"></div>
+    <div class="sb-section">
+      <div class="sb-title">Города</div>
+      <div class="sb-item" onclick="document.getElementById('globalCity').value='';setGlobalCity('')"><span class="sb-icon"><i data-lucide="globe"></i></span> Все города</div>
+      <div class="sb-item" onclick="document.getElementById('globalCity').value='sukhum';setGlobalCity('sukhum')"><span class="sb-icon"><i data-lucide="building"></i></span> Сухум</div>
+      <div class="sb-item" onclick="document.getElementById('globalCity').value='gagra';setGlobalCity('gagra')"><span class="sb-icon"><i data-lucide="waves"></i></span> Гагра</div>
+      <div class="sb-item" onclick="document.getElementById('globalCity').value='gudauta';setGlobalCity('gudauta')"><span class="sb-icon"><i data-lucide="map-pin"></i></span> Гудаута</div>
+      <div class="sb-item" onclick="document.getElementById('globalCity').value='novy-afon';setGlobalCity('novy-afon')"><span class="sb-icon"><i data-lucide="landmark"></i></span> Новый Афон</div>
+      <div class="sb-item" onclick="document.getElementById('globalCity').value='pitsunda';setGlobalCity('pitsunda')"><span class="sb-icon"><i data-lucide="tree-pine"></i></span> Пицунда</div>
+      <div class="sb-item" onclick="document.getElementById('globalCity').value='ochamchyra';setGlobalCity('ochamchyra')"><span class="sb-icon"><i data-lucide="sun"></i></span> Очамчыра</div>
+      <div class="sb-item" onclick="document.getElementById('globalCity').value='tkuarchal';setGlobalCity('tkuarchal')"><span class="sb-icon"><i data-lucide="mountain-snow"></i></span> Ткуарчал</div>
+    </div>
+  </aside>
+
+  <!-- ═══ MAIN CONTENT ═══ -->
+  <main class="main">
+
+    <!-- ═══ HERO BANNER ═══
+         BACKGROUND PHOTO: replace the <img src="..."> URL below to swap the photo
+         Current photo: Озеро Рица (Lake Ritsa), Wikimedia Commons
+    -->
+    <div class="hero hero-banner">
+
+      <!-- BACKGROUND PHOTO — swap src here to change the image -->
+      <img
+        class="hero-bg-img"
+        src="https://upload.wikimedia.org/wikipedia/commons/thumb/4/44/Lake_Ritsa.jpg/1280px-Lake_Ritsa.jpg"
+        alt="Озеро Рица — Абхазия"
+        onerror="this.src='https://commons.wikimedia.org/wiki/Special:FilePath/Lake_Ritsa.jpg'"
+      />
+
+      <!-- Dark gradient overlay so text stays readable -->
+      <div class="hero-photo-overlay"></div>
+
+      <!-- CONTENT -->
+      <div class="hero-banner-inner">
+
+        <div class="hero-eyebrow-row">
+          <span class="hero-badge">АПСНЫ</span>
+          <div class="hero-stats-inline">
+            <span><strong>1.2к</strong> мест</span>
+            <span><strong>7</strong> городов</span>
+            <span><strong>24/7</strong></span>
+          </div>
+        </div>
+
+        <h1 class="hero-title">Всё в одном месте —<br/><span>цифровой Апсны</span></h1>
+        <p class="hero-sub">Кафе, магазины, аптеки, такси и экскурсии по всей Абхазии.</p>
+
+
+
+
+        <!-- HERO SEARCH BAR -->
+<div class="hero-search-bar">
+  <i data-lucide="search" style="width:18px;height:18px;stroke:var(--text3);flex-shrink:0"></i>
+  <input
+    type="text"
+    id="heroSearchInput"
+    placeholder="Кафе, такси, аптека, тур…"
+    autocomplete="off"
+    oninput="heroLiveSearch(this.value)"
+    onkeydown="if(event.key==='Enter'){doSearch()}"
+  />
+  <!-- ═══ БЛОК ФИЛЬТРОВ ═══ -->
+  <div class="filter-wrapper">
+    <!-- Кнопка иконки настроек (ползунки) -->
+    <button class="filter-btn" onclick="toggleFilters(event)">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color: #666;">
+        <line x1="4" y1="21" x2="4" y2="14"></line><line x1="4" y1="10" x2="4" y2="3"></line>
+        <line x1="12" y1="21" x2="12" y2="12"></line><line x1="12" y1="8" x2="12" y2="3"></line>
+        <line x1="20" y1="21" x2="20" y2="16"></line><line x1="20" y1="12" x2="20" y2="3"></line>
+        <line x1="1" y1="14" x2="7" y2="14"></line><line x1="9" y1="8" x2="15" y2="8"></line>
+        <line x1="17" y1="16" x2="23" y2="16"></line>
+      </svg>
+    </button>
+
+    <!-- Выпадающее прозрачное меню (Glassmorphism) -->
+    <div class="filter-dropdown" id="filterDropdown">
+      
+      <!-- Город поиска -->
+      <div class="filter-group">
+        <label>📍 Город</label>
+        <div class="city-badge" id="currentSearchCity">Сухум</div> 
+      </div>
+
+      <!-- По оценкам -->
+      <div class="filter-group">
+        <label>⭐ Рейтинг</label>
+        <div class="rating-options">
+          <span class="rating-chip active" onclick="setRating(this, 0)">Любой</span>
+          <span class="rating-chip" onclick="setRating(this, 4.0)">4.0+</span>
+          <span class="rating-chip" onclick="setRating(this, 4.5)">4.5+</span>
+        </div>
+      </div>
+
+      <!-- По цене -->
+      <div class="filter-group">
+        <label>💸 Средний чек</label>
+        <select id="priceFilter">
+          <option value="any">Любой</option>
+          <option value="low">До 500 ₽</option>
+          <option value="mid">500 - 1500 ₽</option>
+          <option value="high">От 1500 ₽</option>
+        </select>
+      </div>
+
+    </div>
+  </div>
+  <!-- ═══ КОНЕЦ БЛОКА ФИЛЬТРОВ ═══ -->
+  <button class="hero-search-btn" onclick="doSearch()">Найти</button>
+</div>
+<div class="hero-search-results" id="heroSearchResults"></div>
+
+      </div>
+    </div>
+
+    
+<!-- CATEGORY TILES -->
+    <div class="cat-toggle-btn" onclick="toggleCatTiles()" style="animation:none">
+      <span class="cat-toggle-text">Смотреть далее</span>
+      <span id="catArrow" class="cat-toggle-arrow" style="transform:rotate(180deg);animation-play-state:paused">▼</span>
+    </div>
+    <div class="cat-tiles" id="catTiles" style="display:grid">
+      <a href="category.html?cat=all" class="cat-tile active">
+        <span class="ct-emoji"><i data-lucide="grid-3x3"></i></span>
+        <span class="ct-label">Все места</span>
+        <span class="ct-count">1 200+</span>
+      </a>
+      <a href="category.html?cat=cafe" class="cat-tile">
+        <span class="ct-emoji"><i data-lucide="coffee"></i></span>
+        <span class="ct-label">Кафе и рестораны</span>
+        <span class="ct-count">180</span>
+      </a>
+      <a href="category.html?cat=shop" class="cat-tile">
+        <span class="ct-emoji"><i data-lucide="shopping-bag"></i></span>
+        <span class="ct-label">Магазины и рынки</span>
+        <span class="ct-count">340</span>
+      </a>
+      <a href="category.html?cat=hotel" class="cat-tile">
+        <span class="ct-emoji"><i data-lucide="building-2"></i></span>
+        <span class="ct-label">Гостиницы и санатории</span>
+        <span class="ct-count">61</span>
+      </a>
+      <a href="category.html?cat=service" class="cat-tile">
+        <span class="ct-emoji"><i data-lucide="wrench"></i></span>
+        <span class="ct-label">Услуги и сервис</span>
+        <span class="ct-count">298</span>
+      </a>
+      <a href="category.html?cat=tour" class="cat-tile">
+        <span class="ct-emoji"><i data-lucide="landmark"></i></span>
+        <span class="ct-label">Экскурсии и культура</span>
+        <span class="ct-count">87</span>
+      </a>
+      <a href="category.html?cat=entertain" class="cat-tile">
+        <span class="ct-emoji"><i data-lucide="waves"></i></span>
+        <span class="ct-label">Развлечения, пляжи и спорт</span>
+        <span class="ct-count">94</span>
+      </a>
+      <div class="cat-tile special" onclick="toggleEmergencyPanel(event)">
+        <span class="ct-emoji"><i data-lucide="phone-call"></i></span>
+        <span class="ct-label">Экстренные службы</span>
+        <span class="ct-count">24/7</span>
+      </div>
+      <a href="category.html?cat=auto" class="cat-tile">
+        <span class="ct-emoji"><i data-lucide="car-front"></i></span>
+        <span class="ct-label">Авто и транспорт</span>
+        <span class="ct-count">31</span>
+      </a>
+    </div>
+
+    <!-- 24/7 EMERGENCY COMPACT WIDGET -->
+
+    
+
+   <!-- FEATURED PLACES -->
+   <div class="sec-head">
+   <div class="sec-head-left">
+     <div class="sec-eyebrow">Популярное</div>
+     <div class="sec-title">Заведения Абхазии</div>
+   </div>
+   <a class="see-all" href="category.html?cat=all">Все →</a>
+ </div>
+ 
+ <div class="featured-grid exc-scroll" id="featGrid">
+   <!-- заполняется из Supabase (places, is_top = true) скриптом внизу страницы -->
+ </div>
+    <!-- MARKETPLACE PREVIEW -->
+    <div id="marketplace" class="market-section">
+      <div class="market-head">
+        <div>
+          <span class="market-badge"> Апсны Маркет</span>
+          <div class="market-title">Маркетплейс Абхазии</div>
+          <div class="market-sub">Товары от абхазских производителей — мёд, вино, специи, ремёсла. Партнёрские магазины, витрина без регистрации.</div>
+        </div>
+        <button class="see-all" onclick="openMarketplace()">Открыть маркетплейс →</button>
+      </div>
+      <div class="market-grid">
+        <div class="market-item" onclick="openMarketplace()">
+          <div class="mi-thumb"><i data-lucide="droplets"></i></div>
+          <div class="mi-name">Мёд горный</div>
+          <div class="mi-price">от 450 ₽</div>
+          <div class="mi-store">Пасека Ажиба</div>
+        </div>
+        <div class="market-item" onclick="openMarketplace()">
+          <div class="mi-thumb"><i data-lucide="wine"></i></div>
+          <div class="mi-name">Вино «Апсны»</div>
+          <div class="mi-price">от 800 ₽</div>
+          <div class="mi-store">Виноградники Гал</div>
+        </div>
+        <div class="market-item" onclick="openMarketplace()">
+          <div class="mi-thumb"><i data-lucide="leaf"></i></div>
+          <div class="mi-name">Аджика домашняя</div>
+          <div class="mi-price">от 120 ₽</div>
+          <div class="mi-store">Тётя Наля</div>
+        </div>
+        <div class="market-item" onclick="openMarketplace()">
+          <div class="mi-thumb"><i data-lucide="flask-conical"></i></div>
+          <div class="mi-name">Масло самшита</div>
+          <div class="mi-price">от 320 ₽</div>
+          <div class="mi-store">Эко Апсны</div>
+        </div>
+      </div>
+      <a class="market-go-btn" href="#" onclick="openMarketplace();return false;"><i data-lucide="shopping-cart"></i> Перейти в маркетплейс</a>
+    </div>
+
+    <!-- ОБЪЯВЛЕНИЯ (Б/У товары от частных лиц, без регистрации) -->
+    <div class="market-section">
+      <div class="market-head">
+        <div>
+          <span class="market-badge"><i data-lucide="megaphone" style="width:11px;height:11px;vertical-align:-1px"></i> Объявления</span>
+          <div class="market-title">Б/у товары от частных лиц</div>
+          <div class="market-sub">Продай или найди что-то нужное рядом — без регистрации, просто списываешься с человеком напрямую.</div>
+        </div>
+        <button class="see-all" onclick="openClassifieds()">Открыть объявления →</button>
+      </div>
+      <div class="market-grid">
+        <div class="market-item" onclick="openClassifieds()">
+          <div class="mi-thumb"><i data-lucide="bike"></i></div>
+          <div class="mi-name">Велосипед</div>
+          <div class="mi-price">3 500 ₽</div>
+          <div class="mi-store">Частное лицо</div>
+        </div>
+        <div class="market-item" onclick="openClassifieds()">
+          <div class="mi-thumb"><i data-lucide="sofa"></i></div>
+          <div class="mi-name">Диван б/у</div>
+          <div class="mi-price">5 000 ₽</div>
+          <div class="mi-store">Частное лицо</div>
+        </div>
+        <div class="market-item" onclick="openClassifieds()">
+          <div class="mi-thumb"><i data-lucide="baby"></i></div>
+          <div class="mi-name">Детская коляска</div>
+          <div class="mi-price">2 800 ₽</div>
+          <div class="mi-store">Частное лицо</div>
+        </div>
+        <div class="market-item" onclick="openClassifieds()">
+          <div class="mi-thumb"><i data-lucide="smartphone"></i></div>
+          <div class="mi-name">Телефон б/у</div>
+          <div class="mi-price">Цена договорная</div>
+          <div class="mi-store">Частное лицо</div>
+        </div>
+      </div>
+      <a class="market-go-btn" href="#" onclick="openClassifieds();return false;"><i data-lucide="megaphone"></i> Перейти в объявления</a>
+    </div>
+
+    <!-- TAXI 24/7 COMPACT -->
+    <div id="health-grid">
+   <div class="sec-head">
+     <div class="sec-head-left">
+       <div class="sec-eyebrow">Здоровье</div>
+       <div class="sec-title">Аптеки и клиники</div>
+     </div>
+     <a class="see-all" href="category.html?cat=health">Всё «Здоровье» →</a>
+   </div>
+
+   <div class="taxi-compact exc-scroll" id="pharmacyGrid">
+     <!-- заполняется из Supabase (places, category = health) скриптом внизу страницы -->
+   </div>
+ </div>
+
+    <!-- EXCURSIONS — compact horizontal -->
+    <div id="tours" style="margin-top:6px">
+      <div class="sec-head">
+        <div class="sec-head-left">
+          <div class="sec-eyebrow">Экскурсии</div>
+          <div class="sec-title">Маршруты и туры</div>
+        </div>
+        <a class="see-all" href="#" onclick="openMarketplace();return false;">Все туры →</a>
+      </div>
+      <div class="exc-scroll">
+
+        <div class="exc-card">
+          <div class="exc-thumb" style="background-image:url('https://commons.wikimedia.org/wiki/Special:FilePath/Lake_Ritsa.jpg');background-size:cover;background-position:center">
+            <div class="exc-overlay"></div>
+            <div class="exc-price">от 1 500 ₽</div>
+          </div>
+          <div class="exc-body">
+            <div class="exc-name">Озеро Рица + Водопад</div>
+            <div class="exc-meta"><span>⏱ 8 ч</span><span><i data-lucide="users"></i> до 10</span></div>
+            <div class="exc-rating"><span class="stars" style="font-size:10px">★★★★★</span> <span style="color:var(--gold);font-size:11px">4.9</span></div>
+            <div class="exc-go">Подробнее →</div>
+          </div>
+        </div>
+
+        <div class="exc-card">
+          <div class="exc-thumb" style="background-image:url('https://commons.wikimedia.org/wiki/Special:FilePath/New_Athos_Monastery.JPG');background-size:cover;background-position:center">
+            <div class="exc-overlay"></div>
+            <div class="exc-price">от 800 ₽</div>
+          </div>
+          <div class="exc-body">
+            <div class="exc-name">Новый Афон: монастырь и пещера</div>
+            <div class="exc-meta"><span>⏱ 5 ч</span><span><i data-lucide="users"></i> до 15</span></div>
+            <div class="exc-rating"><span class="stars" style="font-size:10px">★★★★★</span> <span style="color:var(--gold);font-size:11px">4.8</span></div>
+            <div class="exc-go">Подробнее →</div>
+          </div>
+        </div>
+
+        <div class="exc-card">
+          <div class="exc-thumb" style="background-image:url('https://commons.wikimedia.org/wiki/Special:FilePath/Gagra_mountains.jpg');background-size:cover;background-position:center">
+            <div class="exc-overlay"></div>
+            <div class="exc-price">от 2 000 ₽</div>
+          </div>
+          <div class="exc-body">
+            <div class="exc-name">Рыбалка на горных реках</div>
+            <div class="exc-meta"><span>⏱ 6 ч</span><span><i data-lucide="users"></i> до 6</span></div>
+            <div class="exc-rating"><span class="stars" style="font-size:10px">★★★★☆</span> <span style="color:var(--gold);font-size:11px">4.5</span></div>
+            <div class="exc-go">Подробнее →</div>
+          </div>
+        </div>
+
+        <div class="exc-card">
+          <div class="exc-thumb" style="background-image:url('https://commons.wikimedia.org/wiki/Special:FilePath/New_Athos_cave_(3337826345).jpg');background-size:cover;background-position:center">
+            <div class="exc-overlay"></div>
+            <div class="exc-price">от 1 200 ₽</div>
+          </div>
+          <div class="exc-body">
+            <div class="exc-name">Крепость Анакопия</div>
+            <div class="exc-meta"><span>⏱ 4 ч</span><span><i data-lucide="users"></i> до 20</span></div>
+            <div class="exc-rating"><span class="stars" style="font-size:10px">★★★★★</span> <span style="color:var(--gold);font-size:11px">4.7</span></div>
+            <div class="exc-go">Подробнее →</div>
+          </div>
+        </div>
+
+        <div class="exc-card">
+          <div class="exc-thumb" style="background-image:url('https://commons.wikimedia.org/wiki/Special:FilePath/Pitsunda_shore_(2).jpg');background-size:cover;background-position:center">
+            <div class="exc-overlay"></div>
+            <div class="exc-price">от 600 ₽</div>
+          </div>
+          <div class="exc-body">
+            <div class="exc-name">Реликтовый парк Пицунды</div>
+            <div class="exc-meta"><span>⏱ 3 ч</span><span><i data-lucide="users"></i> до 25</span></div>
+            <div class="exc-rating"><span class="stars" style="font-size:10px">★★★★☆</span> <span style="color:var(--gold);font-size:11px">4.4</span></div>
+            <div class="exc-go">Подробнее →</div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+     <div id="taxis-list">
+   <div class="sec-head" style="margin-top:6px">
+     <div class="sec-head-left">
+       <div class="sec-eyebrow">Круглосуточно</div>
+       <div class="sec-title">Такси 24/7</div>
+     </div>
+     <a class="see-all" href="category.html?cat=taxi">Все такси →</a>
+   </div>
+
+   <div class="list-rows">
+     <!-- заполняется из Supabase (places, category = taxi) скриптом внизу страницы -->
+   </div>
+ </div>
+    <!-- COMPACT LISTING: more places -->
+    <div class="sec-head">
+      <div class="sec-head-left">
+        <div class="sec-eyebrow">Ещё места</div>
+        <div class="sec-title">Быстрый список</div>
+      </div>
+      <a class="see-all" href="#">Все →</a>
+    </div>
+    <div class="list-rows" id="listRows">
+      <div class="list-row" data-cat="service" data-city="sukhum">
+        <div class="lr-icon"><i data-lucide="sparkles"></i></div>
+        <div class="lr-main">
+          <div class="lr-name">Салон красоты «Нарт»</div>
+          <div class="lr-sub"><i data-lucide="map-pin" style="width:11px;height:11px;vertical-align:middle;stroke:var(--text3)"></i> Сухум · ул. Леона, 5</div>
+        </div>
+        <div class="lr-right">
+          <div class="lr-phone">+7 840 225-XXXX</div>
+          <div class="lr-status open">● Открыто</div>
+        </div>
+      </div>
+      <div class="list-row" data-cat="auto" data-city="sukhum">
+        <div class="lr-icon"><i data-lucide="wrench"></i></div>
+        <div class="lr-main">
+          <div class="lr-name">Авторемонт «СТО Апсны»</div>
+          <div class="lr-sub"><i data-lucide="map-pin" style="width:11px;height:11px;vertical-align:middle;stroke:var(--text3)"></i> Сухум · ул. Абазинская, 44</div>
+        </div>
+        <div class="lr-right">
+          <div class="lr-phone">+7 840 227-XXXX</div>
+          <div class="lr-status open">● Открыто</div>
+        </div>
+      </div>
+      <div class="list-row" data-cat="cafe" data-city="novy-afon">
+        <div class="lr-icon"><i data-lucide="landmark"></i></div>
+        <div class="lr-main">
+          <div class="lr-name">Кафе «У монастыря»</div>
+          <div class="lr-sub"><i data-lucide="map-pin" style="width:11px;height:11px;vertical-align:middle;stroke:var(--text3)"></i> Новый Афон · Форельная кухня</div>
+        </div>
+        <div class="lr-right">
+          <div class="lr-phone">+7 940 XXX-XXXX</div>
+          <div class="lr-status closed">● Закрыто</div>
+        </div>
+      </div>
+      <div class="list-row" data-cat="shop" data-city="gagra">
+        <div class="lr-icon"><i data-lucide="citrus"></i></div>
+        <div class="lr-main">
+          <div class="lr-name">Рынок «Цитрус»</div>
+          <div class="lr-sub"><i data-lucide="map-pin" style="width:11px;height:11px;vertical-align:middle;stroke:var(--text3)"></i> Гагра · Фрукты, специи, мёд</div>
+        </div>
+        <div class="lr-right">
+          <div class="lr-phone">+7 840 242-XXXX</div>
+          <div class="lr-status open">● Открыто</div>
+        </div>
+      </div>
+      <div class="list-row" data-cat="entertain" data-city="sukhum">
+        <div class="lr-icon"><i data-lucide="drama"></i></div>
+        <div class="lr-main">
+          <div class="lr-name">Абхазский Государственный Театр</div>
+          <div class="lr-sub"><i data-lucide="map-pin" style="width:11px;height:11px;vertical-align:middle;stroke:var(--text3)"></i> Сухум · Репертуар на сайте</div>
+        </div>
+        <div class="lr-right">
+          <div class="lr-phone">+7 840 226-XXXX</div>
+          <div class="lr-status open">● Открыто</div>
+        </div>
+      </div>
+    </div>
+
+
+    <!-- PAYMENT BUTTON STRIP -->
+    <div class="payment-strip">
+      <span class="pay-icon"><i data-lucide="credit-card"></i></span>
+      <div class="pay-text">
+        <h4>Оплата и финансы</h4>
+        <p>Внешний платёжный шлюз · USDT/RUB через Telegram-бот · Поддержка клиентов</p>
+      </div>
+      <div class="pay-btns">
+        <button class="pay-btn pay-btn-main" onclick="showToast('Платёжная система: подключается вашими IT-специалистами')"><i data-lucide="credit-card"></i> Оплатить</button>
+        <button class="pay-btn pay-btn-tg" onclick="showToast('Открываем Telegram-бот курса USDT...')"><i data-lucide="send"></i> USDT курс</button>
+        <button class="pay-btn pay-btn-inst" onclick="showToast('Instagram: @apsny_gid')"><i data-lucide="instagram"></i> Instagram</button>
+        <button class="pay-btn pay-btn-tg" onclick="showToast('Поддержка в Telegram: @apsnyGidSupport')"><i data-lucide="headphones"></i> Поддержка</button>
+      </div>
+    </div>
+
+    <!-- FOR BUSINESS -->
+    <div id="for-business" class="biz-strip">
+      <span class="biz-icon"><i data-lucide="building"></i></span>
+      <div class="biz-text">
+        <h3>Разместите свой бизнес в Апсны Гид</h3>
+        <p>Только для юридических лиц и ИП. Страница заведения, карта Яндекс, аналитика, отзывы и маркетплейс — всё в одном.</p>
+      </div>
+      <button class="biz-cta" onclick="openModal('bizModal')">Подать заявку →</button>
+    </div>
+ <!-- WIDGET ROW: Weather + Exchange + Traffic -->
+    <div class="widget-row">
+
+      <!-- Weather -->
+      <div class="widget">
+        <div class="widget-head">
+          <span class="widget-label">🌤 Погода</span>
+          <span class="widget-icon" id="w-icon">⛅</span>
+        </div>
+        <div class="w-city" id="w-city">Сухум</div>
+        <div class="w-temp" id="w-temp">+24°</div>
+        <div class="w-desc" id="w-desc">Переменная облачность</div>
+        <div class="w-row">
+          <div class="w-detail"><i data-lucide="droplets"></i> Влажность <span id="w-hum">68%</span></div>
+          <div class="w-detail"><i data-lucide="wind"></i> Ветер <span id="w-wind">4 м/с</span></div>
+        </div>
+        <div class="w-row" style="margin-top:6px">
+          <div class="w-detail" style="font-size:9px;color:var(--text3)">Яндекс.Погода API · Обновлено 5 мин назад</div>
+        </div>
+      </div>
+
+      <!-- Traffic -->
+      <div class="widget traffic-block">
+        <div class="widget-head">
+          <span class="widget-label"><i data-lucide="car"></i> Пробки Яндекс</span>
+          <span class="widget-icon"><i data-lucide="map"></i>️</span>
+        </div>
+        <div class="traffic-score ts-2" id="ts-score">2</div>
+        <div class="traffic-desc" id="ts-desc">Свободные дороги — езжайте спокойно</div>
+        <div class="traffic-bars">
+          <div class="tb active" style="height:40%"></div>
+          <div class="tb active" style="height:60%"></div>
+          <div class="tb" style="height:70%"></div>
+          <div class="tb" style="height:80%"></div>
+          <div class="tb" style="height:90%"></div>
+          <div class="tb" style="height:100%"></div>
+        </div>
+        <div class="traffic-updated">Яндекс.Пробки API · Сухум · Сейчас</div>
+      </div>
+
+    </div>
+    <!-- REVIEWS — compact, at the bottom -->
+    <div class="sec-head" style="margin-top:6px">
+      <div class="sec-head-left">
+        <div class="sec-eyebrow">Отзывы посетителей</div>
+        <div class="sec-title">Что говорят люди</div>
+      </div>
+      <button class="see-all" onclick="openModal('reviewModal')">+ Написать отзыв</button>
+    </div>
+    <div class="reviews-compact" id="reviewGrid">
+      <div class="rev-card">
+        <div class="rev-head">
+          <div class="rev-avatar">А</div>
+          <div class="rev-meta">
+            <div class="rev-name">Аноним</div>
+            <div class="rev-date">12 июня 2025</div>
+          </div>
+        </div>
+        <div class="rev-place"><i data-lucide="coffee"></i> Кафе «Диоскурия», Сухум</div>
+        <div class="rev-stars">★★★★★</div>
+        <p class="rev-text">Прекрасное место! Хинкали просто таяли во рту, а вид с террасы на море — незабываем. Обязательно вернусь.</p>
+      </div>
+      <div class="rev-card">
+        <div class="rev-head">
+          <div class="rev-avatar">М</div>
+          <div class="rev-meta">
+            <div class="rev-name">Аноним</div>
+            <div class="rev-date">5 мая 2025</div>
+          </div>
+        </div>
+        <div class="rev-place"><i data-lucide="car"></i> Такси «Гагра Плюс»</div>
+        <div class="rev-stars">★★★★★</div>
+        <p class="rev-text">Приехали в 3 ночи — машина была через 8 минут! Водитель вежливый, знает все дороги. Цена честная.</p>
+      </div>
+      <div class="rev-card">
+        <div class="rev-head">
+          <div class="rev-avatar">Н</div>
+          <div class="rev-meta">
+            <div class="rev-name">Аноним</div>
+            <div class="rev-date">28 апреля 2025</div>
+          </div>
+        </div>
+        <div class="rev-place"><i data-lucide="mountain"></i> Тур на Рицу</div>
+        <div class="rev-stars">★★★★★</div>
+        <p class="rev-text">Гид — профессионал. Знает всё о каждом камне. Дорога к Рице захватывает дух. Рекомендую всем!</p>
+      </div>
+      <div class="add-review-btn" onclick="openModal('reviewModal')">
+        <span style="font-size:20px">✍️</span>
+        Оставить анонимный отзыв
+      </div>
+    </div>
+
+  </main>
+
+  <!-- RIGHT AD RAIL -->
+  <aside class="ad-rail">
+    <div class="ad-label">Реклама</div>
+
+    <div class="ad-banner premium" onclick="showToast('Реклама: партнёр Апсны Гид')">
+      <div class="ad-thumb"><i data-lucide="wine"></i></div>
+      <div class="ad-name">Вино «Апсны»</div>
+      <div class="ad-sub">Домашнее вино с виноградников Гала</div>
+      <div class="ad-cta">Заказать</div>
+    </div>
+
+    <div class="ad-banner" onclick="showToast('Реклама: партнёр Апсны Гид')">
+      <div class="ad-thumb"><i data-lucide="sun"></i></div>
+      <div class="ad-name">Отдых в Гагре</div>
+      <div class="ad-sub">Пансионат «Черноморец» — от 1 800 ₽</div>
+      <div class="ad-cta">Узнать</div>
+    </div>
+
+    <div class="ad-banner" onclick="showToast('Реклама: партнёр Апсны Гид')">
+      <div class="ad-thumb"><i data-lucide="car"></i></div>
+      <div class="ad-name">Аренда авто</div>
+      <div class="ad-sub">По всей Абхазии, от 1 500 ₽/сут</div>
+      <div class="ad-cta">Арендовать</div>
+    </div>
+
+    <div style="margin-top:auto;padding-top:8px">
+      <div class="ad-label">Ваша реклама здесь</div>
+      <div class="ad-banner" onclick="openModal('bizModal')" style="border-style:dashed;background:transparent">
+        <div class="ad-thumb"><i data-lucide="megaphone"></i></div>
+        <div class="ad-name" style="color:var(--text3)">Разместить рекламу</div>
+        <div class="ad-sub">Для бизнеса и партнёров</div>
+      </div>
+    </div>
+  </aside>
+
+</div><!-- /layout -->
+
+<!-- ═══ MARKETPLACE PAGE OVERLAY ═══ -->
+<div class="overlay" id="marketOverlay" style="align-items:flex-start;padding:0">
+  <div style="width:100%;min-height:100vh;background:var(--bg);overflow-y:auto">
+    <div style="background:var(--bg2);border-bottom:1px solid var(--border);padding:14px 20px;display:flex;align-items:center;gap:14px;position:sticky;top:0;z-index:10">
+      <button onclick="closeMarketplace()" style="font-size:13px;color:var(--text2);border:1px solid var(--border);background:var(--surface);padding:6px 12px;border-radius:8px">← Назад</button>
+      <span style="font-family:'Playfair Display',serif;font-size:18px;font-weight:700;color:var(--white)"><i data-lucide="shopping-cart"></i> Апсны Маркет</span>
+      <span style="font-size:12px;color:var(--gold);border:1px solid rgba(200,168,75,.3);padding:3px 10px;border-radius:12px;margin-left:auto">Партнёрская витрина</span>
+    </div>
+    <div style="padding:20px;max-width:900px;margin:0 auto">
+      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:14px">
+        <!-- placeholder items -->
+        <div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--radius2);overflow:hidden;cursor:pointer" onclick="showToast('Страница товара — подключается через Supabase')">
+          <div style="height:130px;background:var(--bg3);display:flex;align-items:center;justify-content:center;font-size:50px"><i data-lucide="droplets"></i></div>
+          <div style="padding:12px">
+            <div style="font-size:13px;font-weight:700;color:var(--white);margin-bottom:4px">Мёд горный 500г</div>
+            <div style="font-size:11px;color:var(--text3);margin-bottom:8px">Пасека Ажиба · Сухум</div>
+            <div style="font-size:16px;font-weight:800;color:var(--gold)">450 ₽</div>
+            <div style="font-size:10px;color:var(--text3);margin-top:2px">⭐ 4.9 · 34 отзыва</div>
+          </div>
+        </div>
+        <div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--radius2);overflow:hidden;cursor:pointer" onclick="showToast('Страница товара — подключается через Supabase')">
+          <div style="height:130px;background:var(--bg3);display:flex;align-items:center;justify-content:center;font-size:50px"><i data-lucide="wine"></i></div>
+          <div style="padding:12px">
+            <div style="font-size:13px;font-weight:700;color:var(--white);margin-bottom:4px">Вино «Лыхны» 0.75л</div>
+            <div style="font-size:11px;color:var(--text3);margin-bottom:8px">Виноградники Гала</div>
+            <div style="font-size:16px;font-weight:800;color:var(--gold)">800 ₽</div>
+            <div style="font-size:10px;color:var(--text3);margin-top:2px">⭐ 4.8 · 51 отзыв</div>
+          </div>
+        </div>
+        <div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--radius2);overflow:hidden;cursor:pointer" onclick="showToast('Страница товара — подключается через Supabase')">
+          <div style="height:130px;background:var(--bg3);display:flex;align-items:center;justify-content:center;font-size:50px"><i data-lucide="leaf"></i></div>
+          <div style="padding:12px">
+            <div style="font-size:13px;font-weight:700;color:var(--white);margin-bottom:4px">Аджика острая 200г</div>
+            <div style="font-size:11px;color:var(--text3);margin-bottom:8px">Тётя Наля · Гагра</div>
+            <div style="font-size:16px;font-weight:800;color:var(--gold)">120 ₽</div>
+            <div style="font-size:10px;color:var(--text3);margin-top:2px">⭐ 4.7 · 28 отзывов</div>
+          </div>
+        </div>
+        <div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--radius2);overflow:hidden;cursor:pointer" onclick="showToast('Страница товара — подключается через Supabase')">
+          <div style="height:130px;background:var(--bg3);display:flex;align-items:center;justify-content:center;font-size:50px"><i data-lucide="flask-conical"></i></div>
+          <div style="padding:12px">
+            <div style="font-size:13px;font-weight:700;color:var(--white);margin-bottom:4px">Масло самшита 50мл</div>
+            <div style="font-size:11px;color:var(--text3);margin-bottom:8px">Эко Апсны · Сухум</div>
+            <div style="font-size:16px;font-weight:800;color:var(--gold)">320 ₽</div>
+            <div style="font-size:10px;color:var(--text3);margin-top:2px">⭐ 4.6 · 17 отзывов</div>
+          </div>
+        </div>
+        <div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--radius2);overflow:hidden;cursor:pointer" onclick="showToast('Страница товара — подключается через Supabase')">
+          <div style="height:130px;background:var(--bg3);display:flex;align-items:center;justify-content:center;font-size:50px">🧆</div>
+          <div style="padding:12px">
+            <div style="font-size:13px;font-weight:700;color:var(--white);margin-bottom:4px">Чурчхела 5 шт.</div>
+            <div style="font-size:11px;color:var(--text3);margin-bottom:8px">Рынок Сухума</div>
+            <div style="font-size:16px;font-weight:800;color:var(--gold)">200 ₽</div>
+            <div style="font-size:10px;color:var(--text3);margin-top:2px">⭐ 4.9 · 42 отзыва</div>
+          </div>
+        </div>
+        <div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--radius2);overflow:hidden;cursor:pointer" onclick="showToast('Страница товара — подключается через Supabase')">
+          <div style="height:130px;background:var(--bg3);display:flex;align-items:center;justify-content:center;font-size:50px"><i data-lucide="coffee"></i></div>
+          <div style="padding:12px">
+            <div style="font-size:13px;font-weight:700;color:var(--white);margin-bottom:4px">Чай «Гальский» 100г</div>
+            <div style="font-size:11px;color:var(--text3);margin-bottom:8px">Чайные плантации Гала</div>
+            <div style="font-size:16px;font-weight:800;color:var(--gold)">280 ₽</div>
+            <div style="font-size:10px;color:var(--text3);margin-top:2px">⭐ 4.8 · 22 отзыва</div>
+          </div>
+        </div>
+        <div style="background:var(--surface);border:1px dashed var(--border2);border-radius:var(--radius2);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;text-align:center;cursor:pointer;min-height:200px" onclick="openModal('bizModal');closeMarketplace()">
+          <div style="font-size:32px;margin-bottom:8px">➕</div>
+          <div style="font-size:12px;font-weight:700;color:var(--text2);margin-bottom:4px">Добавить товар</div>
+          <div style="font-size:11px;color:var(--text3)">Только для юрлиц</div>
+        </div>
+      </div>
+      <div style="margin-top:20px;text-align:center;font-size:12px;color:var(--text3)">
+        Маркетплейс подключается к Supabase. Оплата через внешний платёжный шлюз IT-специалистов. Просмотр без регистрации — покупка через аккаунт юрлица.
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ REVIEW MODAL ═══ -->
+<div class="overlay" id="reviewModal">
+  <div class="modal">
+    <div class="modal-head">
+      <div class="modal-title">Оставить отзыв</div>
+      <button class="modal-x" onclick="closeModal('reviewModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="fg">
+        <label>Заведение / место</label>
+        <input type="text" id="rv-place" placeholder="Название кафе, такси, аптеки…"/>
+      </div>
+      <div class="fg">
+        <label>Оценка</label>
+        <div class="star-row" id="starRow">
+          <span class="star-btn" onclick="setStar(1)">⭐</span>
+          <span class="star-btn" onclick="setStar(2)">⭐</span>
+          <span class="star-btn" onclick="setStar(3)">⭐</span>
+          <span class="star-btn" onclick="setStar(4)">⭐</span>
+          <span class="star-btn" onclick="setStar(5)">⭐</span>
+        </div>
+      </div>
+      <div class="fg">
+        <label>Отзыв</label>
+        <textarea id="rv-text" placeholder="Расскажите о вашем опыте…"></textarea>
+      </div>
+      <div class="modal-note"><i data-lucide="lock"></i> Публикуется анонимно. Личные данные не сохраняются.</div>
+      <button class="modal-submit" onclick="submitReview()">Опубликовать</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ BIZ MODAL ═══ -->
+<div class="overlay" id="bizModal">
+  <div class="modal">
+    <div class="modal-head">
+      <div class="modal-title">Заявка для бизнеса</div>
+      <button class="modal-x" onclick="closeModal('bizModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="modal-note">Регистрация только для юридических лиц и ИП. Мы свяжемся в течение 24 часов.</div>
+      <div class="fg"><label>Компания / ИП</label><input type="text" placeholder="ООО «Название» или ИП Фамилия"/></div>
+      <div class="fg"><label>ИНН</label><input type="text" placeholder="0000000000"/></div>
+      <div class="fg">
+        <label>Категория</label>
+        <select>
+          <option>Кафе / Ресторан</option><option>Магазин</option><option>Такси</option>
+          <option>Аптека</option><option>Гостиница</option><option>Экскурсии</option>
+          <option>Услуги</option><option>Маркетплейс</option>
+        </select>
+      </div>
+      <div class="fg"><label>Город</label>
+        <select>
+          <option>Сухум</option><option>Гагра</option><option>Гудаута</option>
+          <option>Новый Афон</option><option>Пицунда</option><option>Очамчыра</option><option>Ткуарчал</option>
+        </select>
+      </div>
+      <div class="fg"><label>Телефон</label><input type="tel" placeholder="+7 840 XXX XXXX"/></div>
+      <div class="fg"><label>Email</label><input type="email" placeholder="info@company.apsny"/></div>
+      <button class="modal-submit" onclick="submitBiz()">Отправить заявку</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ SUPPORT MODAL ═══ -->
+<div class="overlay" id="supportModal">
+  <div class="modal" style="max-width:380px">
+    <div class="modal-head">
+      <div class="modal-title">Поддержка</div>
+      <button class="modal-x" onclick="closeModal('supportModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div style="display:flex;flex-direction:column;gap:10px">
+        <a style="display:flex;align-items:center;gap:12px;background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:13px;cursor:pointer;transition:var(--transition)" href="#" onclick="showToast('Telegram: @apsnyGidSupport')">
+          <span style="font-size:24px"><i data-lucide="send"></i></span>
+          <div><div style="font-size:13px;font-weight:600;color:var(--white)">Telegram</div><div style="font-size:11px;color:var(--text3)">@apsnyGidSupport</div></div>
+        </a>
+        <a style="display:flex;align-items:center;gap:12px;background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:13px;cursor:pointer" href="#" onclick="showToast('Instagram: @apsny_gid')">
+          <span style="font-size:24px"><i data-lucide="instagram"></i></span>
+          <div><div style="font-size:13px;font-weight:600;color:var(--white)">Instagram</div><div style="font-size:11px;color:var(--text3)">@apsny_gid</div></div>
+        </a>
+        <a style="display:flex;align-items:center;gap:12px;background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:13px;cursor:pointer" href="tel:+78402000000">
+          <span style="font-size:24px"><i data-lucide="phone"></i></span>
+          <div><div style="font-size:13px;font-weight:600;color:var(--white)">Телефон</div><div style="font-size:11px;color:var(--text3)">+7 840 200-00-00</div></div>
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<!-- FOOTER -->
+<footer class="footer">
+  <div class="footer-inner">
+    <div class="footer-grid">
+      <div>
+        <div class="logo" style="margin-bottom:10px">
+          <div class="logo-mark">А</div>
+          <div class="logo-text"><div class="lt">Апсны Гид</div><div class="ls">Цифровой справочник</div></div>
+        </div>
+        <p>Официальный цифровой справочник Абхазии. Кафе, магазины, аптеки, такси и экскурсии в каждом городе страны. 24/7.</p>
+      </div>
+      <div class="footer-col">
+        <h4>Категории</h4>
+        <div class="footer-links">
+          <a href="#">Кафе и рестораны</a><a href="#">Магазины</a>
+          <a href="#">Такси 24/7</a><a href="#">Аптеки</a>
+          <a href="#">Экскурсии</a><a href="#">Гостиницы</a>
+        </div>
+      </div>
+      <div class="footer-col">
+        <h4>Города</h4>
+        <div class="footer-links">
+          <a href="#">Сухум</a><a href="#">Гагра</a><a href="#">Гудаута</a>
+          <a href="#">Новый Афон</a><a href="#">Пицунда</a><a href="#">Очамчыра</a><a href="#">Ткуарчал</a>
+        </div>
+      </div>
+      <div class="footer-col">
+        <h4>Компания</h4>
+        <div class="footer-links">
+          <a href="#">О проекте</a>
+          <a href="#" onclick="openModal('bizModal');return false">Для бизнеса</a>
+          <a href="#" onclick="openMarketplace();return false">Маркетплейс</a>
+          <a href="#">Условия</a><a href="#">Конфиденциальность</a><a href="#">Реклама</a>
+        </div>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© 2025 Апсны Гид · Абхазия</span>
+      <span>Supabase · Яндекс API · ExchangeRate API</span>
+      <span class="adm-footer-link" onclick="admOpenLogin()" title="Панель администратора">⚙ Admin</span>
+    </div>
+  </div>
+</footer>
+
+
+<script>
+/* ═══ THEME ═══ */
+/* ═══ WEATHER ═══ */
+const WMO_ICONS = {0:'☀️',1:'🌤️',2:'⛅',3:'☁️',45:'🌫️',48:'🌫️',51:'🌦️',53:'🌦️',55:'🌧️',61:'🌧️',63:'🌧️',65:'🌧️',71:'🌨️',73:'🌨️',75:'❄️',80:'🌦️',81:'🌧️',82:'⛈️',95:'⛈️',96:'⛈️',99:'⛈️'};
+const WMO_DESC = {0:'Ясно',1:'Преимущ. ясно',2:'Переменная облачность',3:'Облачно',45:'Туман',48:'Туман',51:'Морось',53:'Морось',55:'Сильная морось',61:'Дождь',63:'Дождь',65:'Сильный дождь',71:'Снег',73:'Снег',75:'Сильный снег',80:'Ливень',81:'Сильный ливень',82:'Шторм',95:'Гроза',96:'Гроза с градом',99:'Гроза с градом'};
+async function fetchWeather(){
+  try{
+    const r=await fetch('https://api.open-meteo.com/v1/forecast?latitude=43.0015&longitude=41.0234&current=temperature_2m,weathercode&timezone=Asia%2FTbilisi');
+    const d=await r.json();
+    const temp=Math.round(d.current.temperature_2m);
+    const code=d.current.weathercode;
+    document.getElementById('w-icon').textContent=WMO_ICONS[code]||'🌡️';
+    document.getElementById('w-temp').textContent=temp+'°C';
+    document.getElementById('w-desc').textContent=WMO_DESC[code]||'';
+  }catch(e){
+    document.getElementById('w-desc').textContent='Сухум';
+  }
+}
+fetchWeather();
+setInterval(fetchWeather,10*60*1000);
+
+/* ═══════════════════════════════════════
+   ДАННЫЕ ИЗ SUPABASE ДЛЯ ГЛАВНОЙ СТРАНИЦЫ
+═══════════════════════════════════════ */
+const IDX_CITY_LABELS={sukhum:'Сухум',gagra:'Гагра',gudauta:'Гудаута','novy-afon':'Новый Афон',pitsunda:'Пицунда',ochamchyra:'Очамчыра',tkuarchal:'Ткуарчал'};
+const IDX_CAT_LABELS={cafe:'Кафе и рестораны',shop:'Магазины и рынки',taxi:'Такси',health:'Здоровье',tour:'Экскурсии и культура',hotel:'Гостиницы и санатории',service:'Услуги и сервис',entertain:'Развлечения, пляжи и спорт',auto:'Авто и транспорт',education:'Образование'};
+
+/* Заведения Абхазии (Топ) — берём отмеченные тумблером is_top,
+   если таких пока нет — просто последние добавленные.
+   city не передан явно → берём тот, что выбран сейчас (из localStorage) */
+async function loadFeaturedPlaces(city){
+  if(city===undefined) city=localStorage.getItem('apsny_city')||'';
+  const grid=document.getElementById('featGrid');
+  let q=sb.from('places').select('*').eq('is_top', true);
+  if(city) q=q.eq('city', city);
+  let {data}=await q.limit(8);
+  if(!data || !data.length){
+    let fq=sb.from('places').select('*').order('created_at',{ascending:false});
+    if(city) fq=fq.eq('city', city);
+    const fallback=await fq.limit(4);
+    data=fallback.data||[];
+  }
+  if(!data || !data.length){
+    grid.innerHTML=`<div style="padding:24px;text-align:center;color:var(--text3);font-size:13px">${city?'В городе «'+(IDX_CITY_LABELS[city]||city)+'» пока нет заведений':'Заведения появятся здесь совсем скоро'}</div>`;
+    return;
+  }
+  grid.innerHTML=data.map(p=>{
+    const tags=(p.tags||'').split(',').map(t=>t.trim()).filter(Boolean).slice(0,2);
+    return `
+    <div class="feat-card" data-cat="${p.category}" data-city="${p.city}" onclick="location.href='place/place.html?id=${p.id}'">
+      <div class="feat-thumb" style="${p.image_1?`background-image:url('${p.image_1}');background-size:cover;background-position:center`:''}">
+        <div class="feat-thumb-overlay"></div>
+        <span class="feat-cat-badge">${IDX_CAT_LABELS[p.category]||'Место'}</span>
+        <span class="feat-status ${p.status==='open'?'open':'closed'}">${p.status==='open'?'Открыто':'Закрыто'}</span>
+        <button class="fav-btn" onclick="addFav(event,'${(p.name||'').replace(/'/g,"\\'")}')"><i data-lucide="heart"></i></button>
+      </div>
+      <div class="feat-body">
+        <div class="feat-name">${p.name}</div>
+        <div class="feat-meta">
+          <span class="feat-city"><i data-lucide="map-pin" style="width:11px;height:11px;vertical-align:middle;stroke:var(--text3)"></i> ${IDX_CITY_LABELS[p.city]||p.city||''}</span>
+          <span class="feat-rating"><span class="stars">★★★★★</span><span style="color:var(--gold);font-weight:700;margin-left:3px">${Number(p.rating||0).toFixed(1)}</span><span class="rcount">(${p.reviews_count||0})</span></span>
+        </div>
+        <p class="feat-desc">${p.description||''}</p>
+        <div class="feat-foot">
+          <span class="feat-phone">${p.phone||'Уточняется'}</span>
+          <div class="feat-tags">${tags.map(t=>`<span class="tag">${t}</span>`).join('')}</div>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+  lucide.createIcons();
+}
+
+/* Виджет "Здоровье" — несколько ближайших мест этой категории */
+async function loadHealthWidget(city){
+  if(city===undefined) city=localStorage.getItem('apsny_city')||'';
+  const grid=document.getElementById('pharmacyGrid');
+  if(!grid) return;
+  let q=sb.from('places').select('*').eq('category','health');
+  if(city) q=q.eq('city', city);
+  const {data}=await q.limit(5);
+  if(!data || !data.length){
+    grid.innerHTML=`<div style="padding:14px;color:var(--text3);font-size:12px">${city?'В этом городе пока нет заведений «Здоровье»':'Пока нет заведений в категории «Здоровье»'}</div>`;
+    return;
+  }
+  grid.innerHTML=data.map(p=>`
+    <div class="taxi-mini" data-city="${p.city}" onclick="location.href='place/place.html?id=${p.id}'">
+      <div class="tm-badge"><div class="tm-dot"></div> ${p.status==='open'?'Открыто':'Закрыто'}</div>
+      <div class="tm-name">${p.name}</div>
+      <div class="tm-city"><i data-lucide="map-pin" style="width:11px;height:11px;vertical-align:middle;stroke:var(--text3)"></i> ${p.address||IDX_CITY_LABELS[p.city]||''}</div>
+      <div class="tm-phone">${p.phone||'Уточняется'}</div>
+      <div class="tm-rating">★ ${Number(p.rating||0).toFixed(1)}</div>
+      ${p.phone?`<a class="call-btn" href="tel:${p.phone.replace(/[^+\d]/g,'')}" onclick="event.stopPropagation()"><i data-lucide="phone"></i> Позвонить</a>`:''}
+    </div>
+  `).join('');
+  lucide.createIcons();
+}
+
+/* Виджет "Такси 24/7" — заменяет старые статичные примеры на реальные данные */
+async function loadTaxiWidget(city){
+  if(city===undefined) city=localStorage.getItem('apsny_city')||'';
+  const grid=document.querySelector('#taxis-list .list-rows');
+  if(!grid) return;
+  let q=sb.from('places').select('*').eq('category','taxi');
+  if(city) q=q.eq('city', city);
+  const {data}=await q.limit(6);
+  if(!data || !data.length){
+    grid.innerHTML=`<div style="padding:14px;color:var(--text3);font-size:12px">${city?'В этом городе пока нет такси':'Пока нет заведений в категории «Такси»'}</div>`;
+    return;
+  }
+  grid.innerHTML=data.map(p=>`
+    <div class="pharm-row" data-city="${p.city}" onclick="location.href='place/place.html?id=${p.id}'">
+      <div class="ph-icon"><i data-lucide="car"></i></div>
+      <div class="ph-main">
+        <div class="ph-name">${p.name} ${p.hours&&/круглосуточ/i.test(p.hours)?'<span class="ph-247">24/7</span>':''}</div>
+        <div class="ph-addr"><i data-lucide="map-pin" style="width:11px;height:11px;vertical-align:middle;stroke:var(--text3)"></i> ${IDX_CITY_LABELS[p.city]||p.city} · ⭐ ${Number(p.rating||0).toFixed(1)} (${p.reviews_count||0})</div>
+      </div>
+      <div class="ph-right">
+        <div class="ph-phone">${p.phone||'Уточняется'}</div>
+        <div class="ph-status ${p.status==='open'?'open':'closed'}">● ${p.status==='open'?'Открыто':'Закрыто'}</div>
+      </div>
+    </div>
+  `).join('');
+  lucide.createIcons();
+}
+
+/* Реальное количество мест по категориям в сайдбаре, вместо заглушек */
+async function loadSidebarCounts(){
+  const {data}=await sb.from('places').select('category');
+  if(!data) return;
+  const counts={};
+  data.forEach(r=>{ counts[r.category]=(counts[r.category]||0)+1; });
+  document.querySelectorAll('.sidebar .sb-item[href^="category.html?cat="]').forEach(el=>{
+    const cat=new URLSearchParams(el.getAttribute('href').split('?')[1]).get('cat');
+    const countEl=el.querySelector('.sb-count');
+    if(!countEl) return;
+    countEl.textContent = cat==='all' ? data.length : (counts[cat]||0);
+  });
+}
+
+// При открытии страницы сразу учитываем город, выбранный в прошлый раз
+(function(){
+  const savedCity=localStorage.getItem('apsny_city')||'';
+  if(savedCity) document.querySelectorAll('#globalCity,[onchange*="setGlobalCity"]').forEach(s=>s.value=savedCity);
+})();
+loadFeaturedPlaces();
+loadHealthWidget();
+loadTaxiWidget();
+loadSidebarCounts();
+
+function toggleCatTiles(){
+  const tiles = document.getElementById('catTiles');
+  const arrow = document.getElementById('catArrow');
+  const btn = arrow ? arrow.closest('.cat-toggle-btn') : null;
+  const open = tiles.style.display !== 'none';
+  tiles.style.display = open ? 'none' : 'grid';
+  arrow.style.transform = open ? '' : 'rotate(180deg)';
+  // pause bounce animation when open
+  if(arrow) arrow.style.animationPlayState = open ? 'running' : 'paused';
+  // dim glow when open
+  if(btn) btn.style.animation = open ? '' : 'none';
+}
+
+function toggleTheme(){
+  const d=document.documentElement;
+  d.dataset.theme=d.dataset.theme==='light'?'dark':'light';
+  localStorage.setItem('theme',d.dataset.theme);
+  updateThemeIcon();
+}
+function updateThemeIcon(){
+  const btn=document.getElementById('themeToggleBtn');
+  if(btn) btn.textContent=document.documentElement.dataset.theme==='light'?'☀️':'🌙';
+}
+(function(){const t=localStorage.getItem('theme');if(t)document.documentElement.dataset.theme=t;updateThemeIcon();})();
+
+/* ═══ MOBILE MENU ═══ */
+function toggleMobMenu() {
+  const menu = document.getElementById('mobMenu');
+  const body = document.body;
+  
+  // Переключаем класс open у меню
+  menu.classList.toggle('open');
+  
+  // Если меню открылось — добавляем класс menu-open на body
+  if (menu.classList.contains('open')) {
+    body.classList.add('menu-open');
+  } else {
+    // Если закрылось — убираем класс
+    body.classList.remove('menu-open');
+  }
+}
+
+/* ═══ MODALS ═══ */
+function openModal(id){document.getElementById(id).classList.add('open')}
+function closeModal(id){document.getElementById(id).classList.remove('open')}
+document.querySelectorAll('.overlay').forEach(o=>{
+  o.addEventListener('click',e=>{if(e.target===o)o.classList.remove('open')});
+});
+
+/* ═══ MARKETPLACE ═══ */
+function openMarketplace(){document.getElementById('marketOverlay').classList.add('open')}
+function closeMarketplace(){document.getElementById('marketOverlay').classList.remove('open')}
+function openClassifieds(){showToast('📢 Раздел «Объявления» скоро откроется — без регистрации, напрямую с продавцом')}
+
+/* ═══ TOAST ═══ */
+let _tt;
+function showToast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.classList.add('show');
+  clearTimeout(_tt);_tt=setTimeout(()=>t.classList.remove('show'),3200);
+}
+
+/* ═══ STARS ═══ */
+let _star=0;
+function setStar(n){
+  _star=n;
+  document.querySelectorAll('.star-btn').forEach((s,i)=>s.classList.toggle('on',i<n));
+}
+
+/* ═══ REVIEW SUBMIT ═══ */
+function submitReview(){
+  const pl=document.getElementById('rv-place').value;
+  const tx=document.getElementById('rv-text').value;
+  if(!pl||!tx||!_star){showToast('⚠️ Заполните все поля и оценку');return;}
+  const g=document.getElementById('reviewGrid');
+  const c=document.createElement('div');c.className='rev-card';
+  const stars='★'.repeat(_star)+'☆'.repeat(5-_star);
+  c.innerHTML=`<div class="rev-head"><div class="rev-avatar">А</div><div class="rev-meta"><div class="rev-name">Аноним</div><div class="rev-date">Только что</div></div></div><div class="rev-place"><i data-lucide="map-pin" style="width:11px;height:11px;vertical-align:middle;stroke:var(--text3)"></i> ${pl}</div><div class="rev-stars" style="color:var(--gold)">${stars}</div><p class="rev-text">${tx}</p>`;
+  g.insertBefore(c,g.firstChild);
+  closeModal('reviewModal');
+  showToast('✅ Отзыв опубликован анонимно!');
+  document.getElementById('rv-place').value='';
+  document.getElementById('rv-text').value='';
+  setStar(0);
+}
+
+/* ═══ BIZ SUBMIT ═══ */
+function submitBiz(){closeModal('bizModal');showToast('✅ Заявка отправлена! Свяжемся в течение 24 часов.');}
+
+/* ═══ GLOBAL CITY FILTER ═══ */
+function setGlobalCity(city, manual=true){
+  // Запоминаем, что город выбрали руками — чтобы больше не предлагать геолокацию
+  if(manual) localStorage.setItem('apsny_city_manual','1');
+  // Запоминаем сам город — чтобы он не сбрасывался при переходе на другие страницы
+  localStorage.setItem('apsny_city', city||'');
+  // Sync both selects
+  document.querySelectorAll('#globalCity,[onchange*="setGlobalCity"]').forEach(s=>s.value=city);
+
+  // Заново запрашиваем из Supabase всё, что зависит от города —
+  // а не просто прячем уже отрисованные карточки, как раньше
+  loadFeaturedPlaces(city);
+  loadHealthWidget(city);
+  loadTaxiWidget(city);
+
+  // На случай, если где-то остались старые статичные строки с data-city
+  document.querySelectorAll('#listRows .list-row[data-city]').forEach(el=>{
+    el.style.display=(!city||el.dataset.city===city)?'':'none';
+  });
+  // Update weather city
+  const names={sukhum:'Сухум',gagra:'Гагра',gudauta:'Гудаута','novy-afon':'Новый Афон',pitsunda:'Пицунда',ochamchyra:'Очамчыра',tkuarchal:'Ткуарчал'};
+  if(city&&names[city])document.getElementById('w-city').textContent=names[city];
+  else document.getElementById('w-city').textContent='Абхазия';
+  // Sidebar highlight
+  document.querySelectorAll('.sidebar .sb-item').forEach(i=>i.classList.remove('active'));
+  if(city){
+    document.querySelectorAll('.sidebar .sb-section:last-child .sb-item').forEach(i=>{
+      if(i.getAttribute('onclick')&&i.getAttribute('onclick').includes("'"+city+"'"))i.classList.add('active');
+    });
+  }
+  if(city)showToast('📍 Город: '+( names[city]||city));
+}
+
+/* ═══ CATEGORY FILTER ═══ */
+function setCat(el,cat){
+  document.querySelectorAll('#catTiles .cat-tile').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+  document.querySelectorAll('#featGrid .feat-card').forEach(c=>{
+    c.style.display=(cat==='all'||c.dataset.cat===cat)?'':'none';
+  });
+  document.querySelectorAll('#listRows .list-row').forEach(r=>{
+    r.style.display=(cat==='all'||r.dataset.cat===cat)?'':'none';
+  });
+}
+function filterCat(el,cat){
+  document.querySelectorAll('.sidebar .sb-item').forEach(i=>i.classList.remove('active'));
+  el.classList.add('active');
+  setCat({classList:{add:()=>{},remove:()=>{}}},cat);
+}
+
+/* ═══ ПОИСК ПО ВСЕЙ БАЗЕ (живой запрос к Supabase) ═══ */
+const heroSearchResultsEl = document.getElementById('heroSearchResults');
+function renderHeroSearchResults(list){
+  if(!list.length){
+    heroSearchResultsEl.innerHTML = '<div class="hsr-empty">Ничего не найдено</div>';
+  } else {
+    heroSearchResultsEl.innerHTML = list.map(p=>`
+      <div class="hsr-item" onclick="location.href='place/place.html?id=${p.id}'">
+        <span class="hsr-item-icon"><i data-lucide="${IDX_CAT_ICON(p.category)}"></i></span>
+        <div>
+          <div class="hsr-item-name">${p.name}</div>
+          <div class="hsr-item-sub">${IDX_CITY_LABELS[p.city]||p.city||''} · ${IDX_CAT_LABELS[p.category]||''}</div>
+        </div>
+      </div>
+    `).join('');
+  }
+  lucide.createIcons();
+  positionHeroSearchResults();
+  heroSearchResultsEl.classList.add('show');
+}
+function positionHeroSearchResults(){
+  const bar = document.querySelector('.hero-search-bar');
+  if(!bar) return;
+  const rect = bar.getBoundingClientRect();
+  heroSearchResultsEl.style.left = rect.left+'px';
+  heroSearchResultsEl.style.top = (rect.bottom+8)+'px';
+  heroSearchResultsEl.style.width = rect.width+'px';
+}
+function IDX_CAT_ICON(cat){
+  const map={cafe:'coffee',shop:'shopping-bag',taxi:'car',health:'stethoscope',tour:'landmark',hotel:'building-2',service:'wrench',entertain:'waves',auto:'car-front',education:'graduation-cap'};
+  return map[cat]||'map-pin';
+}
+let heroSearchTimer=null;
+function heroLiveSearch(v){
+  v=v.trim();
+  if(!v){ heroSearchResultsEl.classList.remove('show'); return; }
+  clearTimeout(heroSearchTimer);
+  heroSearchTimer=setTimeout(async ()=>{
+    const {data,error}=await sb.from('places').select('id,name,category,city').ilike('name','%'+v+'%').limit(6);
+    renderHeroSearchResults(error?[]:(data||[]));
+  }, 250);
+}
+document.addEventListener('click', (e)=>{
+  if(!e.target.closest('.hero-search-bar') && !e.target.closest('.hero-search-results')){
+    heroSearchResultsEl.classList.remove('show');
+  }
+});
+window.addEventListener('resize', positionHeroSearchResults);
+// doSearch() определена один раз, ниже — вместе с логикой фильтров поиска
+
+/* ═══ FAVOURITES ═══ */
+const favSet=new Set();
+function addFav(e,name){
+  e.stopPropagation();
+  const btn=e.currentTarget;
+  if(favSet.has(name)){favSet.delete(name);btn.innerHTML='<i data-lucide="heart"></i>';lucide.createIcons();showToast('Убрано из избранного');}
+  else{favSet.add(name);btn.innerHTML='<i data-lucide="heart"></i>';lucide.createIcons();showToast('В избранном: '+name);}
+}
+
+/* ═══ EXCHANGE LIVE SIMULATION ═══ */
+(function(){
+  const usd={v:91.24},eur={v:98.67},gel={v:33.81};
+  setInterval(()=>{
+    usd.v+=(Math.random()-.5)*.25;
+    eur.v+=(Math.random()-.5)*.2;
+    gel.v+=(Math.random()-.5)*.1;
+    const fmt=x=>x.toFixed(2);
+    document.getElementById('w-usd').textContent=fmt(usd.v);
+    document.getElementById('w-eur').textContent=fmt(eur.v);
+    document.getElementById('w-gel').textContent=fmt(gel.v);
+    document.getElementById('w-usdt').textContent=fmt(usd.v-.14);
+    // topbar
+    document.getElementById('usd').textContent=fmt(usd.v);
+    document.getElementById('eur').textContent=fmt(eur.v);
+  },9000);
+})();
+
+/* ═══ TRAFFIC SIMULATION ═══ */
+(function(){
+  const states=[
+    {score:1,desc:'Отличные дороги — езжайте спокойно',cls:'ts-1'},
+    {score:2,desc:'Свободные дороги — без задержек',cls:'ts-2'},
+    {score:3,desc:'Небольшие задержки на въезде в Сухум',cls:'ts-3'},
+    {score:5,desc:'Умеренные пробки в центре Сухума',cls:'ts-4'},
+  ];
+  let i=0;
+  function upd(){
+    const s=states[i%states.length];
+    const el=document.getElementById('ts-score');
+    el.textContent=s.score;
+    el.className='traffic-score '+s.cls;
+    document.getElementById('ts-desc').textContent=s.desc;
+    // topbar
+    document.getElementById('t-text').textContent='Пробки: '+s.score+' балл'+( s.score===1?'':'а');
+    const tdot=document.getElementById('t-dot');
+    tdot.style.background=s.score<=2?'#4CAF50':s.score<=4?'#FFC107':'#EF5350';
+    i++;
+  }
+  setInterval(upd,18000);
+})();
+
+/* ═══ WEATHER SIMULATION (placeholder for Yandex API) ═══ */
+(function(){
+  const weathers=[
+    {icon:'☀️',temp:'+26°',desc:'Ясно, солнечно',hum:'58%',wind:'2 м/с'},
+    {icon:'⛅',temp:'+24°',desc:'Переменная облачность',hum:'68%',wind:'4 м/с'},
+    {icon:'🌤️',temp:'+22°',desc:'Преимущественно ясно',hum:'72%',wind:'3 м/с'},
+    {icon:'🌥️',temp:'+19°',desc:'Облачно',hum:'80%',wind:'6 м/с'},
+  ];
+  let wi=1;
+  function updW(){
+    const w=weathers[wi%weathers.length];
+    document.getElementById('w-icon').textContent=w.icon;
+    document.getElementById('w-temp').textContent=w.temp;
+    document.getElementById('w-desc').textContent=w.desc;
+    document.getElementById('w-hum').textContent=w.hum;
+    document.getElementById('w-wind').textContent=w.wind;
+    wi++;
+  }
+  setTimeout(()=>setInterval(updW,30000),5000);
+})();
+
+/* ═══ АВТООПРЕДЕЛЕНИЕ ГОРОДА ПО ГЕОЛОКАЦИИ ═══
+   Спрашиваем разрешение у браузера один раз за посетителя (не при каждом
+   визите) и переключаем сайт на ближайший из 7 городов Абхазии. Если
+   человек уже сам выбирал город раньше или отклонил запрос — не пристаём. */
+const CITY_COORDS={
+  sukhum:{lat:43.0034,lon:41.0146}, gagra:{lat:43.2707,lon:40.2331},
+  gudauta:{lat:43.1067,lon:40.6178}, 'novy-afon':{lat:43.0872,lon:40.8228},
+  pitsunda:{lat:43.1575,lon:40.3425}, ochamchyra:{lat:42.7167,lon:41.4667},
+  tkuarchal:{lat:42.8500,lon:41.6833}
+};
+function nearestAbkhazCity(lat,lon){
+  let best=null,bestDist=Infinity;
+  for(const code in CITY_COORDS){
+    const c=CITY_COORDS[code];
+    const d=Math.hypot(c.lat-lat,c.lon-lon);
+    if(d<bestDist){bestDist=d;best=code;}
+  }
+  return best;
+}
+(function(){
+  if(localStorage.getItem('apsny_city_geo_asked')) return; // уже спрашивали раньше
+  if(localStorage.getItem('apsny_city_manual')) return; // человек уже сам выбирал город
+  if(!navigator.geolocation) return;
+  localStorage.setItem('apsny_city_geo_asked','1');
+  setTimeout(()=>{
+    navigator.geolocation.getCurrentPosition(
+      pos=>{
+        const city=nearestAbkhazCity(pos.coords.latitude, pos.coords.longitude);
+        if(city){
+          document.getElementById('globalCity').value=city;
+          setGlobalCity(city, false); // сам покажет тост "Город: ..."
+        }
+      },
+      ()=>{ /* отклонил или не удалось определить — молча остаёмся на "Весь Апсны" */ },
+      {timeout:8000}
+    );
+  }, 1200);
+})();
+/* ═══ НИЖНИЙ ТАБ-БАР: НАВИГАЦИЯ (ЛОГИКА КНОПОК) ═══ */
+function navigateTo(section, e) {
+  // Убираем активный класс у всех кнопок
+  document.querySelectorAll('.nav-item').forEach(item => {
+    item.classList.remove('active');
+  });
+
+  // Добавляем активный класс текущей кнопке
+  const navItems = document.querySelectorAll('.nav-item');
+  const indexMap = { 'main': 0, 'categories': 1, 'market': 2, 'emergency': 3, 'search': 4 };
+  const idx = indexMap[section] !== undefined ? indexMap[section] : 0;
+  if (navItems[idx]) navItems[idx].classList.add('active');
+
+  // --- ДЕЙСТВИЯ ДЛЯ КАЖДОЙ КНОПКИ ---
+  switch (section) {
+    case 'main':
+      if (document.getElementById('marketOverlay').classList.contains('open')) {
+        closeMarketplace();
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      break;
+
+    case 'categories':
+      const tiles = document.getElementById('catTiles');
+      const toggleBtn = document.querySelector('.cat-toggle-btn');
+      // Open the tiles if they're hidden
+      if (tiles && (tiles.style.display === 'none' || tiles.style.display === '')) {
+        toggleCatTiles();
+      }
+      // Scroll to the toggle button, not the tiles (tiles may still be hidden at scroll time)
+      if (toggleBtn) {
+        toggleBtn.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+      break;
+
+    case 'emergency':
+      // Открываем ту же быструю панель с номерами, что и плитка "Экстренные службы"
+      if (e) {
+        toggleEmergencyPanel(e);
+      } else {
+        showToast('112 — Единый · 102 — Полиция · 103 — Скорая · 101 — Пожарная');
+      }
+      break;
+
+    case 'search':
+      const searchInput = document.getElementById('heroSearchInput') || document.getElementById('hSearch');
+      if (searchInput) {
+        if (window.innerWidth <= 768) {
+          document.querySelector('.header-search') && (document.querySelector('.header-search').style.display = 'flex');
+        }
+        searchInput.focus();
+        searchInput.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      } else {
+        showToast('Введите запрос в поисковую строку');
+      }
+      break;
+
+    default:
+      break;
+  }
+}
+
+/* ============================================================
+   ═══ TELEGRAM-STYLE ЖЕСТОВЫЙ ТРЕКИНГ ДЛЯ ТАБ-БАРА ═══
+   ============================================================ */
+document.addEventListener('DOMContentLoaded', () => {
+  const bottomNav = document.getElementById('bottomNav');
+  if (!bottomNav) return;
+
+  const navItems = bottomNav.querySelectorAll('.nav-item');
+  let currentIndex = -1;
+
+  const animIn = 'all 0.22s cubic-bezier(0.34, 1.56, 0.64, 1)';
+  const animOut = 'all 0.25s cubic-bezier(0.25, 1, 0.5, 1)';
+
+  function trackFinger(index) {
+    navItems.forEach((item, i) => {
+      if (i === index) {
+        item.style.transition = animIn;
+        item.style.transform = 'translateY(-6px) scale(1.08)';
+        item.style.opacity = '1';
+      } else {
+        item.style.transition = animOut;
+        item.style.transform = 'translateY(0) scale(0.95)';
+        item.style.opacity = '0.4';
+      }
+    });
+  }
+
+  bottomNav.addEventListener('touchmove', (e) => {
+    const touch = e.touches[0];
+    const touchX = touch.clientX;
+    const touchY = touch.clientY;
+    
+    let foundIndex = -1;
+    navItems.forEach((item, index) => {
+      const rect = item.getBoundingClientRect();
+      if (touchX >= rect.left && touchX <= rect.right &&
+          touchY >= (rect.top - 25) && touchY <= (rect.bottom + 25)) {
+        foundIndex = index;
+      }
+    });
+    
+    if (foundIndex !== -1 && foundIndex !== currentIndex) {
+      currentIndex = foundIndex;
+      trackFinger(foundIndex);
+      if (navigator.vibrate) navigator.vibrate(12);
+    }
+  }, { passive: true });
+
+// Палец убрали — переключаем вкладку и возвращаем баланс
+  bottomNav.addEventListener('touchend', () => {
+    // 1. ЕСЛИ ПАЛЕЦ ОСТАНОВИЛСЯ НА КАКОЙ-ТО КНОПКЕ, ПЕРЕКЛЮЧАЕМ НА НЕЁ!
+    if (currentIndex !== -1) {
+      const sections = ['main', 'categories', 'market', 'emergency', 'search'];
+      const targetSection = sections[currentIndex];
+      
+      if (targetSection === 'market') {
+        openMarketplace(); // Для маркета вызываем его особый оверлей
+      } else {
+        navigateTo(targetSection); // Для остальных — стандартный переход
+      }
+    }
+
+    // 2. Сбрасываем визуальные стили (возвращаем всё в норму)
+    navItems.forEach((item) => {
+      item.style.transition = animOut;
+      item.style.transform = 'translateY(0) scale(1)';
+      item.style.opacity = '1';
+    });
+    
+    currentIndex = -1; // Сброс индекса трекинга
+  });
+});
+</script>
+
+<div class="bottom-nav" id="bottomNav">
+  <div class="nav-item active" onclick="navigateTo('main')">
+    <span class="nav-icon"><i data-lucide="home"></i></span>
+    <span class="nav-label">Главная</span>
+  </div>
+  <div class="nav-item" onclick="navigateTo('categories')">
+    <span class="nav-icon"><i data-lucide="grid-3x3"></i></span>
+    <span class="nav-label">Категории</span>
+  </div>
+  <div class="nav-item" onclick="openMarketplace();">
+    <span class="nav-icon"><i data-lucide="shopping-bag"></i></span>
+    <span class="nav-label">Маркет</span>
+  </div>
+  <div class="nav-item" onclick="navigateTo('emergency', event)">
+    <span class="nav-icon"><i data-lucide="phone-call"></i></span>
+    <span class="nav-label">Экстренно</span>
+  </div>
+  <div class="nav-item nav-item-search" onclick="navigateTo('search')">
+    <div class="search-circle">
+      <span class="nav-icon"><i data-lucide="search"></i></span>
+    </div>
+    <span class="nav-label">Поиск</span>
+  </div>
+</div>
+
+<script>
+  if(typeof lucide !== 'undefined') lucide.createIcons();
+</script>
+
+<!-- ╔══════════════════════════════════════════════════════════════╗
+     ║              ADMIN PANEL — PRIZRAC.P.A CMS                 ║
+     ║  Access: click footer "Admin" link → enter password        ║
+     ║  Default password: admin123                                ║
+     ╚══════════════════════════════════════════════════════════════╝ -->
+
+<style>
+/* ── ADMIN LOGIN MODAL ── */
+.adm-login-wrap{
+  position:fixed;inset:0;z-index:9000;
+  display:none;align-items:center;justify-content:center;
+  background:rgba(0,0,0,0.85);backdrop-filter:blur(12px);
+}
+.adm-login-wrap.open{display:flex}
+.adm-login-box{
+  background:#1a1a1a;border:1px solid rgba(255,221,45,0.25);
+  border-radius:20px;padding:36px 40px;width:100%;max-width:380px;
+  box-shadow:0 20px 60px rgba(0,0,0,0.6),0 0 0 1px rgba(255,221,45,0.1);
+  animation:adm-pop .25s cubic-bezier(.25,1,.5,1);
+}
+@keyframes adm-pop{from{transform:scale(.92);opacity:0}to{transform:scale(1);opacity:1}}
+.adm-login-logo{font-size:28px;margin-bottom:6px}
+.adm-login-title{font-family:'Playfair Display',serif;font-size:22px;font-weight:700;color:#fff;margin-bottom:4px}
+.adm-login-sub{font-size:12px;color:rgba(255,255,255,0.4);margin-bottom:24px}
+.adm-login-field{margin-bottom:14px}
+.adm-login-field label{display:block;font-size:11px;font-weight:600;color:rgba(255,255,255,0.5);text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px}
+.adm-login-field input{
+  width:100%;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.12);
+  border-radius:10px;color:#fff;padding:10px 14px;font-size:14px;outline:none;
+  transition:.2s;
+}
+.adm-login-field input:focus{border-color:rgba(255,221,45,0.5);background:rgba(255,221,45,0.06)}
+.adm-login-err{font-size:12px;color:#FF6B60;margin-bottom:10px;display:none}
+.adm-login-btn{
+  width:100%;background:#FFDD2D;color:#111;font-weight:700;font-size:14px;
+  padding:12px;border-radius:10px;cursor:pointer;border:none;
+  transition:.2s;margin-top:4px;
+}
+.adm-login-btn:hover{background:#FFE84D;transform:scale(1.02)}
+.adm-login-cancel{display:block;text-align:center;margin-top:12px;font-size:12px;color:rgba(255,255,255,0.35);cursor:pointer}
+.adm-login-cancel:hover{color:rgba(255,255,255,0.6)}
+
+/* ── ADMIN PANEL OVERLAY ── */
+.adm-panel{
+  position:fixed;inset:0;z-index:8000;
+  display:none;flex-direction:column;
+  background:#0f0f0f;
+}
+.adm-panel.open{display:flex}
+
+/* Top bar */
+.adm-topbar{
+  height:52px;background:#1a1a1a;border-bottom:1px solid rgba(255,255,255,0.08);
+  display:flex;align-items:center;padding:0 20px;gap:16px;flex-shrink:0;
+  position:relative;
+}
+.adm-logo{font-family:'Playfair Display',serif;font-size:15px;font-weight:700;color:#FFDD2D;display:flex;align-items:center;gap:8px}
+.adm-logo span{font-size:10px;font-weight:600;background:rgba(255,221,45,0.15);color:#FFDD2D;padding:2px 8px;border-radius:10px;text-transform:uppercase;letter-spacing:1px}
+.adm-topbar-center{flex:1;text-align:center;font-size:12px;color:rgba(255,255,255,0.35)}
+.adm-topbar-right{display:flex;align-items:center;gap:10px;flex-shrink:0}
+.adm-preview-btn{
+  font-size:12px;font-weight:600;color:rgba(255,255,255,0.6);
+  border:1px solid rgba(255,255,255,0.15);padding:6px 14px;border-radius:8px;
+  cursor:pointer;transition:.2s;background:none;
+}
+.adm-preview-btn:hover{border-color:rgba(255,255,255,0.35);color:#fff}
+.adm-publish-btn{
+  font-size:13px;font-weight:700;background:#FFDD2D;color:#111;
+  padding:7px 20px;border-radius:9px;cursor:pointer;border:none;
+  transition:.2s;display:flex;align-items:center;gap:6px;
+}
+.adm-publish-btn:hover{background:#FFE84D;transform:scale(1.03)}
+.adm-close-btn{
+  width:32px;height:32px;border-radius:8px;background:rgba(255,255,255,0.06);
+  border:1px solid rgba(255,255,255,0.1);color:rgba(255,255,255,0.5);
+  font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center;
+  transition:.2s;
+}
+.adm-close-btn:hover{background:rgba(255,59,48,.2);border-color:rgba(255,59,48,.4);color:#FF6B60}
+
+/* Body layout */
+.adm-body{display:flex;flex:1;overflow:hidden}
+
+/* Left sidebar */
+.adm-sidebar{
+  width:210px;flex-shrink:0;background:#141414;
+  border-right:1px solid rgba(255,255,255,0.07);
+  padding:16px 0;display:flex;flex-direction:column;gap:2px;
+  overflow-y:auto;
+}
+.adm-nav-section{font-size:9px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:rgba(255,255,255,0.25);padding:12px 16px 4px}
+.adm-nav-item{
+  display:flex;align-items:center;gap:10px;
+  padding:9px 16px;font-size:13px;color:rgba(255,255,255,0.55);
+  cursor:pointer;transition:.15s;border-radius:0;position:relative;
+}
+.adm-nav-item:hover{background:rgba(255,255,255,0.05);color:#fff}
+.adm-nav-item.active{background:rgba(255,221,45,0.08);color:#FFDD2D}
+.adm-nav-item.active::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:#FFDD2D;border-radius:0 2px 2px 0}
+.adm-nav-item svg{width:16px;height:16px;stroke:currentColor;flex-shrink:0}
+.adm-nav-badge{margin-left:auto;font-size:10px;background:rgba(255,221,45,0.15);color:#FFDD2D;padding:1px 7px;border-radius:10px}
+
+/* Main content area */
+.adm-main{flex:1;overflow-y:auto;padding:28px 32px;background:#0f0f0f}
+.adm-section{display:none}
+.adm-section.active{display:block}
+
+.adm-page-title{font-family:'Playfair Display',serif;font-size:22px;font-weight:700;color:#fff;margin-bottom:4px}
+.adm-page-sub{font-size:13px;color:rgba(255,255,255,0.4);margin-bottom:24px}
+
+/* Stat cards row */
+.adm-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:28px}
+.adm-stat{
+  background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);
+  border-radius:14px;padding:16px;
+}
+.adm-stat-n{font-size:28px;font-weight:700;color:#FFDD2D;line-height:1}
+.adm-stat-l{font-size:11px;color:rgba(255,255,255,0.4);margin-top:4px;text-transform:uppercase;letter-spacing:.5px}
+
+/* Tables */
+.adm-table{width:100%;border-collapse:collapse;margin-top:8px}
+.adm-table th{font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:rgba(255,255,255,0.3);padding:8px 12px;text-align:left;border-bottom:1px solid rgba(255,255,255,0.07)}
+.adm-table td{padding:10px 12px;font-size:13px;color:rgba(255,255,255,0.75);border-bottom:1px solid rgba(255,255,255,0.04);vertical-align:middle}
+.adm-table tr:last-child td{border-bottom:none}
+.adm-table tr:hover td{background:rgba(255,255,255,0.03)}
+
+/* Badges */
+.adm-badge{font-size:10px;font-weight:700;padding:3px 9px;border-radius:10px;text-transform:uppercase;letter-spacing:.4px}
+.adm-badge-active{background:rgba(52,199,89,.15);color:#34C759}
+.adm-badge-restricted{background:rgba(255,159,10,.15);color:#FF9F0A}
+.adm-badge-deleted{background:rgba(255,59,48,.15);color:#FF6B60}
+.adm-badge-admin{background:rgba(255,221,45,.15);color:#FFDD2D}
+.adm-badge-business{background:rgba(0,122,255,.15);color:#0A84FF}
+.adm-badge-user{background:rgba(175,82,222,.15);color:#BF5AF2}
+
+/* Action buttons */
+.adm-action-row{display:flex;gap:6px;flex-wrap:wrap}
+.adm-btn{font-size:11px;font-weight:600;padding:5px 12px;border-radius:7px;cursor:pointer;border:none;transition:.15s;white-space:nowrap}
+.adm-btn-restrict{background:rgba(255,159,10,.15);color:#FF9F0A;border:1px solid rgba(255,159,10,.3)}
+.adm-btn-restrict:hover{background:rgba(255,159,10,.25)}
+.adm-btn-delete{background:rgba(255,59,48,.12);color:#FF6B60;border:1px solid rgba(255,59,48,.3)}
+.adm-btn-delete:hover{background:rgba(255,59,48,.25)}
+.adm-btn-restore{background:rgba(52,199,89,.12);color:#34C759;border:1px solid rgba(52,199,89,.3)}
+.adm-btn-restore:hover{background:rgba(52,199,89,.25)}
+.adm-btn-primary{background:#FFDD2D;color:#111;border:none}
+.adm-btn-primary:hover{background:#FFE84D}
+
+/* Section card */
+.adm-card{
+  background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);
+  border-radius:16px;padding:20px 24px;margin-bottom:16px;
+}
+.adm-card-title{font-size:14px;font-weight:700;color:#fff;margin-bottom:4px;display:flex;align-items:center;gap:8px}
+.adm-card-sub{font-size:12px;color:rgba(255,255,255,0.4);margin-bottom:16px}
+
+/* Toggle switch */
+.adm-toggle{position:relative;display:inline-block;width:36px;height:20px;flex-shrink:0}
+.adm-toggle input{opacity:0;width:0;height:0}
+.adm-toggle-slider{
+  position:absolute;inset:0;background:rgba(255,255,255,0.15);border-radius:20px;cursor:pointer;transition:.2s;
+}
+.adm-toggle-slider::before{content:'';position:absolute;width:14px;height:14px;left:3px;top:3px;background:#fff;border-radius:50%;transition:.2s}
+.adm-toggle input:checked + .adm-toggle-slider{background:#FFDD2D}
+.adm-toggle input:checked + .adm-toggle-slider::before{transform:translateX(16px);background:#111}
+
+/* Category grid */
+.adm-cat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.adm-cat-item{
+  background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);
+  border-radius:12px;padding:14px;
+  display:flex;align-items:center;gap:12px;
+}
+.adm-cat-item.disabled{opacity:.4}
+.adm-cat-icon{width:36px;height:36px;border-radius:9px;background:rgba(255,221,45,.1);border:1px solid rgba(255,221,45,.2);display:flex;align-items:center;justify-content:center}
+.adm-cat-icon svg{width:18px;height:18px;stroke:#FFDD2D}
+.adm-cat-info{flex:1;min-width:0}
+.adm-cat-name{font-size:13px;font-weight:600;color:#fff}
+.adm-cat-count{font-size:11px;color:rgba(255,255,255,0.35)}
+
+/* Announcement composer */
+.adm-compose{background:rgba(255,255,255,0.04);border:1px solid rgba(255,221,45,.2);border-radius:14px;padding:20px}
+.adm-compose textarea{
+  width:100%;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);
+  border-radius:10px;color:#fff;padding:12px 14px;font-size:14px;font-family:'Inter',sans-serif;
+  outline:none;resize:vertical;min-height:80px;transition:.2s;
+}
+.adm-compose textarea:focus{border-color:rgba(255,221,45,.4)}
+.adm-compose-row{display:flex;align-items:center;gap:10px;margin-top:12px;flex-wrap:wrap}
+.adm-compose-type{background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.1);color:#fff;padding:7px 12px;border-radius:8px;font-size:12px;outline:none;cursor:pointer}
+
+/* Announcement list */
+.adm-ann-item{
+  background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.07);
+  border-radius:12px;padding:14px 16px;margin-bottom:8px;
+  display:flex;align-items:flex-start;gap:12px;
+}
+.adm-ann-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;margin-top:5px}
+.adm-ann-dot.info{background:#0A84FF}
+.adm-ann-dot.warning{background:#FF9F0A}
+.adm-ann-dot.urgent{background:#FF6B60}
+.adm-ann-text{flex:1;font-size:13px;color:rgba(255,255,255,0.75);line-height:1.5}
+.adm-ann-meta{font-size:10px;color:rgba(255,255,255,0.3);margin-top:3px}
+
+/* Live announcement banner on site */
+.site-announcement{
+  display:none;
+  padding:10px 20px;font-size:13px;font-weight:600;
+  text-align:center;
+  position:sticky;top:0;z-index:201;
+  justify-content:center;align-items:center;gap:8px;
+}
+.site-announcement.show{display:flex}
+.site-announcement.info{background:rgba(10,132,255,.25);border-bottom:1px solid rgba(10,132,255,.4);color:#90CAF9;backdrop-filter:blur(12px)}
+.site-announcement.warning{background:rgba(255,159,10,.25);border-bottom:1px solid rgba(255,159,10,.4);color:#FFD54F;backdrop-filter:blur(12px)}
+.site-announcement.urgent{background:rgba(255,59,48,.25);border-bottom:1px solid rgba(255,59,48,.4);color:#EF9A9A;backdrop-filter:blur(12px);animation:ann-pulse 2s infinite}
+@keyframes ann-pulse{0%,100%{opacity:1}50%{opacity:.8}}
+
+/* Restricted overlay on cards */
+.restricted-overlay{
+  position:absolute;inset:0;z-index:10;border-radius:inherit;
+  background:rgba(0,0,0,0.75);backdrop-filter:blur(4px);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;
+}
+.restricted-overlay svg{width:28px;height:28px;stroke:#FF9F0A}
+.restricted-overlay span{font-size:12px;font-weight:700;color:#FF9F0A;text-transform:uppercase;letter-spacing:1px}
+
+/* Admin trigger in footer */
+.adm-footer-link{font-size:11px;color:rgba(255,255,255,0.15);cursor:pointer;transition:.2s;user-select:none}
+.adm-footer-link:hover{color:rgba(255,221,45,0.5)}
+
+/* Responsive */
+@media(max-width:768px){
+  .adm-sidebar{width:60px}
+  .adm-nav-item span,.adm-nav-section,.adm-nav-badge{display:none}
+  .adm-stats{grid-template-columns:1fr 1fr}
+  .adm-cat-grid{grid-template-columns:1fr 1fr}
+  .adm-main{padding:16px}
+}
+</style>
+
+
+<!-- ── ADMIN LOGIN MODAL ── -->
+<div class="adm-login-wrap" id="admLoginWrap">
+  <div class="adm-login-box">
+    <div class="adm-login-logo">🔐</div>
+    <div class="adm-login-title">Панель администратора</div>
+    <div class="adm-login-sub">Prizrac.P.A — Цифровой справочник</div>
+    <div class="adm-login-field">
+      <label>Логин</label>
+      <input type="text" id="admUser" placeholder="admin" value="admin" autocomplete="off"/>
+    </div>
+    <div class="adm-login-field">
+      <label>Пароль</label>
+      <input type="password" id="admPass" placeholder="••••••••" onkeydown="if(event.key==='Enter')admDoLogin()"/>
+    </div>
+    <div class="adm-login-err" id="admErr">Неверный логин или пароль</div>
+    <button class="adm-login-btn" onclick="admDoLogin()">Войти в панель</button>
+    <span class="adm-login-cancel" onclick="admCloseLogin()">Отмена</span>
+  </div>
+</div>
+
+<!-- ── ADMIN PANEL ── -->
+<div class="adm-panel" id="admPanel">
+
+  <!-- Top bar -->
+  <div class="adm-topbar">
+    <div class="adm-logo">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FFDD2D" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+      Prizrac Admin <span>CMS</span>
+    </div>
+    <div class="adm-topbar-center" id="admLastSaved">Изменения не сохранены</div>
+    <div class="adm-topbar-right">
+      <button class="adm-preview-btn" onclick="admPreview()">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:middle;margin-right:4px"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+        Просмотр сайта
+      </button>
+      <button class="adm-publish-btn" onclick="admPublish()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+        Сохранить и опубликовать
+      </button>
+      <button class="adm-close-btn" onclick="admClose()" title="Закрыть панель">✕</button>
+    </div>
+  </div>
+
+  <!-- Body -->
+  <div class="adm-body">
+
+    <!-- Sidebar nav -->
+    <div class="adm-sidebar">
+      <div class="adm-nav-section">Управление</div>
+      <div class="adm-nav-item active" onclick="admNav('dashboard',this)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+        <span>Обзор</span>
+      </div>
+      <div class="adm-nav-item" onclick="admNav('categories',this)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg>
+        <span>Категории</span>
+      </div>
+      <div class="adm-nav-item" onclick="admNav('businesses',this)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+        <span>Бизнесы</span>
+        <span class="adm-nav-badge" id="admBizBadge">4</span>
+      </div>
+      <div class="adm-nav-item" onclick="admNav('announcements',this)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+        <span>Объявления</span>
+      </div>
+      <div class="adm-nav-section">Пользователи</div>
+      <div class="adm-nav-item" onclick="admNav('users',this)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        <span>Пользователи</span>
+        <span class="adm-nav-badge" id="admUserBadge">12</span>
+      </div>
+      <div class="adm-nav-section">Система</div>
+      <div class="adm-nav-item" onclick="admNav('settings',this)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.07 4.93l-1.41 1.41M4.93 4.93l1.41 1.41M19.07 19.07l-1.41-1.41M4.93 19.07l1.41-1.41M12 2v2M12 20v2M2 12h2M20 12h2"/></svg>
+        <span>Настройки</span>
+      </div>
+    </div>
+
+    <!-- Main content -->
+    <div class="adm-main">
+
+      <!-- DASHBOARD -->
+      <div class="adm-section active" id="adm-dashboard">
+        <div class="adm-page-title">Обзор</div>
+        <div class="adm-page-sub">Состояние сайта и последние действия</div>
+        <div class="adm-stats">
+          <div class="adm-stat"><div class="adm-stat-n">1 200</div><div class="adm-stat-l">Мест на сайте</div></div>
+          <div class="adm-stat"><div class="adm-stat-n" id="adm-stat-users">12</div><div class="adm-stat-l">Пользователей</div></div>
+          <div class="adm-stat"><div class="adm-stat-n" id="adm-stat-biz">4</div><div class="adm-stat-l">Бизнесов</div></div>
+          <div class="adm-stat"><div class="adm-stat-n" id="adm-stat-restricted">0</div><div class="adm-stat-l">Ограничено</div></div>
+        </div>
+        <div class="adm-card">
+          <div class="adm-card-title">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#FFDD2D" stroke-width="2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+            Быстрые действия
+          </div>
+          <div class="adm-card-sub">Часто используемые инструменты</div>
+          <div style="display:flex;gap:10px;flex-wrap:wrap">
+            <button class="adm-btn adm-btn-primary" onclick="admNav('announcements',null)">+ Новое объявление</button>
+            <button class="adm-btn adm-btn-restore" onclick="admNav('businesses',null)">Управление бизнесами</button>
+            <button class="adm-btn adm-btn-restrict" onclick="admNav('users',null)">Пользователи</button>
+          </div>
+        </div>
+        <div class="adm-card" id="admActivityLog">
+          <div class="adm-card-title">Журнал действий</div>
+          <div class="adm-card-sub">Последние изменения администратора</div>
+          <div id="admLogList" style="font-size:12px;color:rgba(255,255,255,0.4);line-height:2">
+            Действий пока нет.
+          </div>
+        </div>
+      </div>
+
+      <!-- CATEGORIES -->
+      <div class="adm-section" id="adm-categories">
+        <div class="adm-page-title">Категории</div>
+        <div class="adm-page-sub">Включите или отключите категории на сайте</div>
+        <div class="adm-cat-grid" id="admCatGrid">
+          <!-- filled by JS -->
+        </div>
+      </div>
+
+      <!-- BUSINESSES -->
+      <div class="adm-section" id="adm-businesses">
+        <div class="adm-page-title">Бизнесы и услуги</div>
+        <div class="adm-page-sub">Управление размещёнными компаниями</div>
+        <div class="adm-card" style="padding:0;overflow:hidden">
+          <table class="adm-table" id="admBizTable">
+            <thead>
+              <tr>
+                <th>Название</th>
+                <th>Категория</th>
+                <th>Город</th>
+                <th>Подписка</th>
+                <th>Статус</th>
+                <th>Действия</th>
+              </tr>
+            </thead>
+            <tbody id="admBizBody"><!-- filled by JS --></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ANNOUNCEMENTS -->
+      <div class="adm-section" id="adm-announcements">
+        <div class="adm-page-title">Объявления</div>
+        <div class="adm-page-sub">Публикуются в виде баннера вверху сайта</div>
+        <div class="adm-compose">
+          <div style="font-size:13px;font-weight:600;color:rgba(255,255,255,0.7);margin-bottom:10px">Новое объявление</div>
+          <textarea id="admAnnText" placeholder="Текст объявления для посетителей сайта…"></textarea>
+          <div class="adm-compose-row">
+            <select class="adm-compose-type" id="admAnnType">
+              <option value="info">ℹ️ Информация</option>
+              <option value="warning">⚠️ Предупреждение</option>
+              <option value="urgent">🚨 Срочно</option>
+            </select>
+            <button class="adm-btn adm-btn-primary" onclick="admPostAnnouncement()">Опубликовать</button>
+          </div>
+        </div>
+        <div style="margin-top:20px;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:rgba(255,255,255,0.3);margin-bottom:10px">Активные объявления</div>
+        <div id="admAnnList"><div style="font-size:13px;color:rgba(255,255,255,0.3)">Объявлений нет.</div></div>
+      </div>
+
+      <!-- USERS -->
+      <div class="adm-section" id="adm-users">
+        <div class="adm-page-title">Пользователи</div>
+        <div class="adm-page-sub">Управление аккаунтами пользователей</div>
+        <div class="adm-card" style="padding:0;overflow:hidden">
+          <table class="adm-table">
+            <thead>
+              <tr>
+                <th>Имя</th>
+                <th>Роль</th>
+                <th>Дата регистрации</th>
+                <th>Статус</th>
+                <th>Действия</th>
+              </tr>
+            </thead>
+            <tbody id="admUsersBody"><!-- filled by JS --></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- SETTINGS -->
+      <div class="adm-section" id="adm-settings">
+        <div class="adm-page-title">Настройки</div>
+        <div class="adm-page-sub">Конфигурация панели администратора</div>
+        <div class="adm-card">
+          <div class="adm-card-title">Смена пароля администратора</div>
+          <div class="adm-card-sub">Текущий пароль по умолчанию: admin123</div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;max-width:440px">
+            <div>
+              <label style="font-size:11px;color:rgba(255,255,255,0.4);display:block;margin-bottom:5px">Новый пароль</label>
+              <input id="admNewPass" type="password" placeholder="Введите пароль" style="width:100%;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.1);border-radius:9px;color:#fff;padding:9px 12px;font-size:13px;outline:none"/>
+            </div>
+            <div>
+              <label style="font-size:11px;color:rgba(255,255,255,0.4);display:block;margin-bottom:5px">Подтвердить</label>
+              <input id="admConfPass" type="password" placeholder="Повторите пароль" style="width:100%;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.1);border-radius:9px;color:#fff;padding:9px 12px;font-size:13px;outline:none"/>
+            </div>
+          </div>
+          <button class="adm-btn adm-btn-primary" style="margin-top:14px" onclick="admChangePass()">Сохранить пароль</button>
+          <div id="admPassMsg" style="font-size:12px;margin-top:8px;display:none"></div>
+        </div>
+        <div class="adm-card">
+          <div class="adm-card-title">Выход из панели</div>
+          <div class="adm-card-sub">Завершить сессию администратора</div>
+          <button class="adm-btn adm-btn-delete" onclick="admLogout()">Выйти из аккаунта</button>
+        </div>
+      </div>
+
+    </div><!-- /adm-main -->
+  </div><!-- /adm-body -->
+</div><!-- /adm-panel -->
+
+<script>
+/* ═══════════════════════════════════════
+   ADMIN PANEL — PRIZRAC.P.A
+═══════════════════════════════════════ */
+
+// ── State ──────────────────────────────
+const ADM_CREDENTIALS = { user: 'admin', pass: 'admin123' };
+let admState = (()=>{try{return JSON.parse(localStorage.getItem('apsny_adm_state')||'null')||null}catch(e){return null}})() || {
+  password: 'admin123',
+  categories: {},   // id → { enabled: bool }
+  businesses: {},   // id → { status: 'active'|'restricted'|'deleted' }
+  users: {},        // id → { status: 'active'|'banned' }
+  announcements: [],
+  log: []
+};
+
+const admCategories = [
+  {id:'all',     name:'Все места',          count:'1 200+', icon:'grid-3x3'},
+  {id:'cafe',    name:'Кафе & Рестораны',   count:'180',    icon:'coffee'},
+  {id:'shop',    name:'Магазины',           count:'340',    icon:'shopping-bag'},
+  {id:'hotel',   name:'Гостиницы',          count:'53',     icon:'building-2'},
+  {id:'service', name:'Услуги',             count:'210',    icon:'wrench'},
+  {id:'beauty',  name:'Красота',            count:'88',     icon:'sparkles'},
+  {id:'entertain',name:'Спорт и Развлечения',count:'74',   icon:'music-2'},
+  {id:'auto',    name:'Авто & Эвакуатор',   count:'31',     icon:'car'},
+  {id:'emergency',name:'Экстренные службы', count:'24/7',   icon:'phone-call'},
+];
+
+const admBusinesses = [
+  {id:'dioskuria', name:'Кафе «Диоскурия»',   cat:'Кафе',    city:'Сухум',   sub:'Активна',   status:'active'},
+  {id:'gagripsh',  name:'Ресторан «Гагрипш»',  cat:'Ресторан',city:'Гагра',   sub:'Активна',   status:'active'},
+  {id:'apsny',     name:'Продукты «Апсны»',    cat:'Магазин', city:'Сухум',   sub:'Истекает',  status:'active'},
+  {id:'aytar',     name:'Пансионат «Айтар»',   cat:'Отель',   city:'Пицунда', sub:'Неактивна', status:'active'},
+];
+
+const admUsers = [
+  {id:'u1',  name:'Алина Джигуа',    role:'user',     reg:'12.06.2026', status:'active'},
+  {id:'u2',  name:'Беслан Хварцкия', role:'business', reg:'03.05.2026', status:'active'},
+  {id:'u3',  name:'Нино Лабахуа',    role:'user',     reg:'28.04.2026', status:'active'},
+  {id:'u4',  name:'Руслан Аргун',    role:'business', reg:'15.03.2026', status:'active'},
+  {id:'u5',  name:'Мариам Дбар',     role:'user',     reg:'07.06.2026', status:'active'},
+  {id:'u6',  name:'Тенгиз Квициния', role:'user',     reg:'22.05.2026', status:'active'},
+  {id:'u7',  name:'Лана Джинджолия', role:'user',     reg:'01.06.2026', status:'active'},
+  {id:'u8',  name:'Аслан Лагвилава', role:'business', reg:'10.04.2026', status:'active'},
+  {id:'u9',  name:'Дали Гумба',      role:'user',     reg:'18.06.2026', status:'active'},
+  {id:'u10', name:'Омар Барциц',     role:'user',     reg:'25.05.2026', status:'active'},
+  {id:'u11', name:'Хатуна Ардзинба', role:'user',     reg:'30.04.2026', status:'active'},
+  {id:'u12', name:'Заур Эмухвари',   role:'user',     reg:'02.06.2026', status:'active'},
+];
+
+// ── Save / Load ─────────────────────────
+function admSave(){
+  localStorage.setItem('apsny_adm_state', JSON.stringify(admState));
+}
+function admLog(msg){
+  const now = new Date().toLocaleTimeString('ru');
+  admState.log.unshift(`[${now}] ${msg}`);
+  if(admState.log.length > 30) admState.log.pop();
+  admSave();
+  admRenderLog();
+}
+function admRenderLog(){
+  const el = document.getElementById('admLogList');
+  if(!el) return;
+  el.innerHTML = admState.log.length
+    ? admState.log.slice(0,10).map(l=>`<div style="border-bottom:1px solid rgba(255,255,255,0.05);padding:5px 0;color:rgba(255,255,255,0.55)">${l}</div>`).join('')
+    : '<div style="font-size:13px;color:rgba(255,255,255,0.3)">Действий пока нет.</div>';
+}
+
+// ── AUTH ────────────────────────────────
+function admOpenLogin(){
+  document.getElementById('admLoginWrap').classList.add('open');
+  setTimeout(()=>document.getElementById('admUser').focus(),100);
+}
+function admCloseLogin(){
+  document.getElementById('admLoginWrap').classList.remove('open');
+}
+function admDoLogin(){
+  const u = (document.getElementById('admUser').value||'').trim();
+  const p = (document.getElementById('admPass').value||'').trim();
+  const err = document.getElementById('admErr');
+  const correctPass = admState.password || 'admin123';
+  if(u === 'admin' && p === correctPass){
+    err.style.display='none';
+    admCloseLogin();
+    document.getElementById('admPanel').classList.add('open');
+    admRenderAll();
+    admApplySiteChanges();
+  } else {
+    err.style.display='block';
+    document.getElementById('admPass').value='';
+    document.getElementById('admPass').focus();
+  }
+}
+function admClose(){
+  document.getElementById('admPanel').classList.remove('open');
+}
+function admLogout(){
+  admClose();
+  showToast('Выход из панели администратора');
+}
+function admPreview(){
+  admClose();
+  showToast('Режим просмотра — панель скрыта');
+}
+
+// ── NAV ─────────────────────────────────
+function admNav(section, el){
+  document.querySelectorAll('.adm-section').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.adm-nav-item').forEach(i=>i.classList.remove('active'));
+  const sec = document.getElementById('adm-'+section);
+  if(sec) sec.classList.add('active');
+  if(el) el.classList.add('active');
+  else {
+    document.querySelectorAll('.adm-nav-item').forEach(i=>{
+      if(i.getAttribute('onclick') && i.getAttribute('onclick').includes("'"+section+"'")){
+        i.classList.add('active');
+      }
+    });
+  }
+}
+
+// ── PUBLISH ─────────────────────────────
+function admPublish(){
+  admSave();
+  admApplySiteChanges();
+  const now = new Date().toLocaleString('ru');
+  document.getElementById('admLastSaved').textContent = `Опубликовано: ${now}`;
+  admLog('Изменения опубликованы');
+  showToast('✓ Изменения сохранены и опубликованы');
+}
+
+// ── APPLY CHANGES TO LIVE SITE ──────────
+function admApplySiteChanges(){
+  // Categories
+  admCategories.forEach(cat=>{
+    const state = admState.categories[cat.id];
+    const tiles = document.querySelectorAll(`.cat-tile[data-cat-id="${cat.id}"]`);
+    tiles.forEach(t=>{
+      t.style.display = (state && state.enabled===false) ? 'none' : '';
+    });
+  });
+
+  // Businesses — add/remove restricted overlay
+  admBusinesses.forEach(biz=>{
+    const state = admState.businesses[biz.id];
+    const cards = document.querySelectorAll(`[data-biz-id="${biz.id}"]`);
+    cards.forEach(card=>{
+      // remove existing overlay
+      card.querySelectorAll('.restricted-overlay').forEach(o=>o.remove());
+      if(state){
+        if(state.status==='deleted'){
+          card.style.display='none';
+        } else if(state.status==='restricted'){
+          card.style.display='';
+          const ov = document.createElement('div');
+          ov.className='restricted-overlay';
+          ov.innerHTML=`<svg viewBox="0 0 24 24" fill="none" stroke="#FF9F0A" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/></svg><span>Подписка истекла</span>`;
+          card.style.position='relative';
+          card.appendChild(ov);
+        }
+      }
+    });
+  });
+
+  // Announcements — show latest active one
+  const active = admState.announcements.filter(a=>a.active);
+  const banner = document.getElementById('siteAnnouncement');
+  if(active.length > 0){
+    const latest = active[active.length-1];
+    const icons = {info:'ℹ️', warning:'⚠️', urgent:'🚨'};
+    banner.innerHTML = `<span>${icons[latest.type]||'📢'} ${latest.text}</span>
+      <span style="margin-left:12px;font-size:11px;opacity:.6;cursor:pointer" onclick="this.parentElement.className='site-announcement'">✕</span>`;
+    banner.className = `site-announcement show ${latest.type}`;
+  } else {
+    banner.className = 'site-announcement';
+    banner.innerHTML = '';
+  }
+}
+
+// ── RENDER CATEGORIES ────────────────────
+function admRenderCategories(){
+  const grid = document.getElementById('admCatGrid');
+  if(!grid) return;
+  grid.innerHTML = admCategories.map(cat=>{
+    const enabled = admState.categories[cat.id]?.enabled !== false;
+    return `<div class="adm-cat-item ${enabled?'':'disabled'}" id="adm-cat-item-${cat.id}">
+      <div class="adm-cat-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FFDD2D" stroke-width="2"><rect x="2" y="2" width="20" height="20" rx="3"/></svg></div>
+      <div class="adm-cat-info">
+        <div class="adm-cat-name">${cat.name}</div>
+        <div class="adm-cat-count">${cat.count} мест</div>
+      </div>
+      <label class="adm-toggle" title="${enabled?'Отключить':'Включить'}">
+        <input type="checkbox" ${enabled?'checked':''} onchange="admToggleCat('${cat.id}',this.checked)"/>
+        <span class="adm-toggle-slider"></span>
+      </label>
+    </div>`;
+  }).join('');
+}
+
+function admToggleCat(id, enabled){
+  if(!admState.categories[id]) admState.categories[id] = {};
+  admState.categories[id].enabled = enabled;
+  const item = document.getElementById('adm-cat-item-'+id);
+  if(item) item.classList.toggle('disabled', !enabled);
+  admLog(`Категория "${admCategories.find(c=>c.id===id)?.name}" — ${enabled?'включена':'отключена'}`);
+}
+
+// ── RENDER BUSINESSES ────────────────────
+function admRenderBusinesses(){
+  const tbody = document.getElementById('admBizBody');
+  if(!tbody) return;
+  const statusColors = {active:'adm-badge-active',restricted:'adm-badge-restricted',deleted:'adm-badge-deleted'};
+  const statusLabels = {active:'Активен',restricted:'Ограничен',deleted:'Удалён'};
+  tbody.innerHTML = admBusinesses.map(biz=>{
+    const st = admState.businesses[biz.id]?.status || biz.status;
+    return `<tr id="adm-biz-row-${biz.id}" ${st==='deleted'?'style="opacity:.4"':''}>
+      <td style="font-weight:600;color:#fff">${biz.name}</td>
+      <td>${biz.cat}</td>
+      <td>${biz.city}</td>
+      <td><span style="font-size:11px;color:${biz.sub==='Активна'?'#34C759':biz.sub==='Истекает'?'#FF9F0A':'#FF6B60'}">${biz.sub}</span></td>
+      <td><span class="adm-badge ${statusColors[st]}">${statusLabels[st]}</span></td>
+      <td>
+        <div class="adm-action-row">
+          ${st!=='restricted'?`<button class="adm-btn adm-btn-restrict" onclick="admSetBizStatus('${biz.id}','restricted')">Ограничить</button>`:''}
+          ${st==='restricted'?`<button class="adm-btn adm-btn-restore" onclick="admSetBizStatus('${biz.id}','active')">Восстановить</button>`:''}
+          ${st!=='deleted'?`<button class="adm-btn adm-btn-delete" onclick="admSetBizStatus('${biz.id}','deleted')">Удалить</button>`:`<button class="adm-btn adm-btn-restore" onclick="admSetBizStatus('${biz.id}','active')">Восстановить</button>`}
+        </div>
+      </td>
+    </tr>`;
+  }).join('');
+  // update stat
+  const restricted = admBusinesses.filter(b=>(admState.businesses[b.id]?.status||b.status)==='restricted').length;
+  const el = document.getElementById('adm-stat-restricted');
+  if(el) el.textContent = restricted;
+}
+
+function admSetBizStatus(id, status){
+  if(!admState.businesses[id]) admState.businesses[id] = {};
+  admState.businesses[id].status = status;
+  const biz = admBusinesses.find(b=>b.id===id);
+  admLog(`Бизнес "${biz?.name}" → статус: ${status}`);
+  admRenderBusinesses();
+}
+
+// ── RENDER ANNOUNCEMENTS ─────────────────
+function admRenderAnnouncements(){
+  const list = document.getElementById('admAnnList');
+  if(!list) return;
+  if(!admState.announcements.length){
+    list.innerHTML='<div style="font-size:13px;color:rgba(255,255,255,0.3)">Объявлений нет.</div>';
+    return;
+  }
+  list.innerHTML = admState.announcements.slice().reverse().map((a,ri)=>{
+    const i = admState.announcements.length-1-ri;
+    return `<div class="adm-ann-item">
+      <div class="adm-ann-dot ${a.type}"></div>
+      <div style="flex:1">
+        <div class="adm-ann-text">${a.text}</div>
+        <div class="adm-ann-meta">${a.date} · ${a.type} · ${a.active?'<span style="color:#34C759">Активно</span>':'<span style="color:rgba(255,255,255,0.3)">Архив</span>'}</div>
+      </div>
+      <div class="adm-action-row">
+        ${a.active?`<button class="adm-btn adm-btn-restrict" onclick="admDeactivateAnn(${i})">Скрыть</button>`:`<button class="adm-btn adm-btn-restore" onclick="admActivateAnn(${i})">Показать</button>`}
+        <button class="adm-btn adm-btn-delete" onclick="admDeleteAnn(${i})">Удалить</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function admPostAnnouncement(){
+  const text = document.getElementById('admAnnText').value.trim();
+  const type = document.getElementById('admAnnType').value;
+  if(!text){showToast('Введите текст объявления');return;}
+  // deactivate previous
+  admState.announcements.forEach(a=>a.active=false);
+  admState.announcements.push({
+    text, type, active:true,
+    date: new Date().toLocaleDateString('ru')
+  });
+  document.getElementById('admAnnText').value='';
+  admLog(`Объявление опубликовано: "${text.substring(0,40)}…"`);
+  admRenderAnnouncements();
+  admApplySiteChanges();
+  showToast('Объявление опубликовано');
+}
+function admDeactivateAnn(i){ admState.announcements[i].active=false; admRenderAnnouncements(); admApplySiteChanges(); admLog('Объявление скрыто'); }
+function admActivateAnn(i){ admState.announcements.forEach(a=>a.active=false); admState.announcements[i].active=true; admRenderAnnouncements(); admApplySiteChanges(); admLog('Объявление активировано'); }
+function admDeleteAnn(i){ admState.announcements.splice(i,1); admRenderAnnouncements(); admApplySiteChanges(); admLog('Объявление удалено'); }
+
+// ── RENDER USERS ─────────────────────────
+function admRenderUsers(){
+  const tbody = document.getElementById('admUsersBody');
+  if(!tbody) return;
+  const roleBadge = {admin:'adm-badge-admin',business:'adm-badge-business',user:'adm-badge-user'};
+  const roleLabel = {admin:'Администратор',business:'Бизнес',user:'Пользователь'};
+  tbody.innerHTML = admUsers.map(u=>{
+    const st = admState.users[u.id]?.status || u.status;
+    return `<tr id="adm-user-row-${u.id}" ${st==='banned'?'style="opacity:.45"':''}>
+      <td style="font-weight:600;color:#fff">${u.name}</td>
+      <td><span class="adm-badge ${roleBadge[u.role]}">${roleLabel[u.role]}</span></td>
+      <td>${u.reg}</td>
+      <td><span style="font-size:11px;color:${st==='active'?'#34C759':'#FF6B60'}">${st==='active'?'Активен':'Заблокирован'}</span></td>
+      <td>
+        <div class="adm-action-row">
+          ${st==='active'
+            ?`<button class="adm-btn adm-btn-restrict" onclick="admBanUser('${u.id}')">Заблокировать</button>`
+            :`<button class="adm-btn adm-btn-restore" onclick="admUnbanUser('${u.id}')">Разблокировать</button>`}
+          <button class="adm-btn adm-btn-delete" onclick="admDeleteUser('${u.id}','${u.name}')">Удалить</button>
+        </div>
+      </td>
+    </tr>`;
+  }).join('');
+}
+
+function admBanUser(id){
+  if(!admState.users[id]) admState.users[id]={};
+  admState.users[id].status='banned';
+  admLog(`Пользователь ${admUsers.find(u=>u.id===id)?.name} — заблокирован`);
+  admRenderUsers();
+}
+function admUnbanUser(id){
+  if(!admState.users[id]) admState.users[id]={};
+  admState.users[id].status='active';
+  admLog(`Пользователь ${admUsers.find(u=>u.id===id)?.name} — разблокирован`);
+  admRenderUsers();
+}
+function admDeleteUser(id, name){
+  if(!confirm(`Удалить пользователя "${name}"? Это действие необратимо.`)) return;
+  if(!admState.users[id]) admState.users[id]={};
+  admState.users[id].status='deleted';
+  const row = document.getElementById('adm-user-row-'+id);
+  if(row){ row.style.opacity='.2'; row.style.transition='.4s'; }
+  admLog(`Пользователь "${name}" — удалён`);
+  showToast(`Пользователь "${name}" удалён`);
+}
+
+// ── SETTINGS ────────────────────────────
+function admChangePass(){
+  const np = document.getElementById('admNewPass').value;
+  const cp = document.getElementById('admConfPass').value;
+  const msg = document.getElementById('admPassMsg');
+  if(!np){ msg.style.display='block';msg.style.color='#FF6B60';msg.textContent='Введите новый пароль';return; }
+  if(np!==cp){ msg.style.display='block';msg.style.color='#FF6B60';msg.textContent='Пароли не совпадают';return; }
+  admState.password = np;
+  admSave();
+  msg.style.display='block'; msg.style.color='#34C759'; msg.textContent='Пароль успешно изменён';
+  document.getElementById('admNewPass').value='';
+  document.getElementById('admConfPass').value='';
+  admLog('Пароль администратора изменён');
+}
+
+// ── RENDER ALL ───────────────────────────
+function admRenderAll(){
+  admRenderCategories();
+  admRenderBusinesses();
+  admRenderAnnouncements();
+  admRenderUsers();
+  admRenderLog();
+}
+
+// ── INIT: apply saved state on page load ─
+admApplySiteChanges();
+
+// Keyboard shortcut: Ctrl+Shift+A → open admin login
+document.addEventListener('keydown',e=>{
+  if(e.ctrlKey && e.shiftKey && e.key==='A') admOpenLogin();
+});
+
+/* ═══ ЛОГИКА ФИЛЬТРОВ ПОИСКА ═══ */
+
+// 1. Открытие и закрытие меню фильтров по кнопке
+function toggleFilters(e) {
+  e.preventDefault();
+  e.stopPropagation();
+  const dropdown = document.getElementById('filterDropdown');
+
+  // Переносим дропдаун в body один раз — чтобы никакие родители
+  // (transform/overflow) больше не влияли на его позиционирование
+  if (dropdown.parentElement !== document.body) {
+    document.body.appendChild(dropdown);
+  }
+
+  if (dropdown.classList.contains('show')) {
+    dropdown.classList.remove('show');
+    return;
+  }
+
+  document.getElementById('currentSearchCity').innerText = 'Сухум';
+
+  const btn = e.currentTarget;
+  const rect = btn.getBoundingClientRect();
+  const dropdownWidth = Math.min(420, window.innerWidth - 24);
+
+  let left = rect.right - dropdownWidth;
+  left = Math.max(12, Math.min(left, window.innerWidth - dropdownWidth - 12));
+
+  // Не даём панели вылезти за пределы экрана независимо от прокрутки страницы
+  const maxHeight = window.innerHeight - 24;
+  dropdown.style.maxHeight = maxHeight + 'px';
+  dropdown.style.overflowY = 'auto';
+  const estimatedHeight = Math.min(dropdown.scrollHeight || 160, maxHeight);
+
+  let top = rect.top - 10 - estimatedHeight;
+  if (top < 12) {
+    // Сверху не помещается — открываем панель вниз от кнопки
+    top = rect.bottom + 10;
+  }
+  top = Math.max(12, Math.min(top, window.innerHeight - estimatedHeight - 12));
+
+  dropdown.style.position = 'fixed';
+  dropdown.style.left = left + 'px';
+  dropdown.style.top = top + 'px';
+  dropdown.style.bottom = 'auto';
+  dropdown.style.transform = 'translateY(0)';
+  dropdown.style.right = 'auto';
+
+  dropdown.classList.add('show');
+}
+
+// 2. Закрытие фильтров, если тапнуть мимо окна
+document.addEventListener('click', (e) => {
+  const dropdown = document.getElementById('filterDropdown');
+  if (
+    dropdown &&
+    dropdown.classList.contains('show') &&
+    !e.target.closest('.filter-wrapper') &&
+    !e.target.closest('#filterDropdown')
+  ) {
+    dropdown.classList.remove('show');
+  }
+});
+
+// 3. Выбор рейтинга (с вибрацией)
+let currentSearchRating = 0; // 0 означает "Любой"
+function setRating(element, val) {
+  currentSearchRating = val;
+
+  // Убираем подсветку у всех кнопок
+  document.querySelectorAll('.rating-chip').forEach(el => el.classList.remove('active'));
+  // Подсвечиваем нажатую
+  element.classList.add('active');
+
+  // Приятная вибрация при клике на телефоне
+  if (navigator.vibrate) navigator.vibrate(10);
+}
+
+// 4. Обновляем твою функцию doSearch, чтобы она собирала ВСЕ данные
+function doSearch() {
+  const v = document.getElementById('heroSearchInput').value.trim();
+  if (!v) { showToast('Введите запрос в поисковую строку'); return; }
+
+  const first = heroSearchResultsEl.querySelector('.hsr-item');
+  document.getElementById('filterDropdown').classList.remove('show');
+  if (first) { first.click(); return; }
+
+  const price = document.getElementById('priceFilter').value;
+  const city = document.getElementById('currentSearchCity').innerText;
+  let toastText = `🔍 «${v}» в г. ${city}`;
+  if (currentSearchRating > 0) toastText += ` | ⭐ ${currentSearchRating}+`;
+  if (price !== 'any') toastText += ` | 💸 Фильтр цены`;
+  showToast(toastText);
+}
+
+/* ═══ ПАНЕЛЬ БЫСТРОГО НАБОРА ЭКСТРЕННЫХ СЛУЖБ ═══ */
+function toggleEmergencyPanel(e){
+  e.preventDefault();
+  e.stopPropagation();
+  const dropdown = document.getElementById('emgDropdown');
+
+  if(dropdown.parentElement !== document.body){
+    document.body.appendChild(dropdown);
+  }
+
+  if(dropdown.classList.contains('show')){
+    dropdown.classList.remove('show');
+    return;
+  }
+
+  const tile = e.currentTarget;
+  const rect = tile.getBoundingClientRect();
+  const ddWidth = Math.min(300, window.innerWidth - 24);
+
+  let left = rect.left + rect.width/2 - ddWidth/2;
+  left = Math.max(12, Math.min(left, window.innerWidth - ddWidth - 12));
+
+  let top = rect.bottom + 10;
+  // Если панель не помещается снизу — раскрываем её вверх от плитки
+  const estimatedHeight = 230;
+  if(top + estimatedHeight > window.innerHeight){
+    top = rect.top - estimatedHeight - 10;
+  }
+
+  dropdown.style.position = 'fixed';
+  dropdown.style.left = left + 'px';
+  dropdown.style.top = top + 'px';
+  dropdown.style.bottom = 'auto';
+  dropdown.style.right = 'auto';
+
+  dropdown.classList.add('show');
+}
+document.addEventListener('click', (e) => {
+  const dropdown = document.getElementById('emgDropdown');
+  if(dropdown && dropdown.classList.contains('show') &&
+     !e.target.closest('.emg-dropdown') && !e.target.closest('.cat-tile.special')){
+    dropdown.classList.remove('show');
+  }
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,1340 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Категория – Апсны Гид</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;0,900;1,400&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+  <script src="https://unpkg.com/@supabase/supabase-js@2"></script>
+  <script src="supabase-client.js"></script>
+
+  <style>
+    /* ===== ПЕРЕМЕННЫЕ (как на главной) ===== */
+    :root {
+      --bg:         #0C0C0C;
+      --bg2:        #141414;
+      --bg3:        #1C1C1C;
+      --surface:    rgba(255,255,255,0.05);
+      --surface2:   rgba(255,255,255,0.09);
+      --border:     rgba(255,255,255,0.10);
+      --border2:    rgba(255,255,255,0.18);
+      --gold:       #FFDD2D;
+      --gold2:      #FFE84D;
+      --gold-dim:   rgba(255,221,45,0.12);
+      --gold-glow:  0 0 30px rgba(255,221,45,0.30);
+      --flag-green: #FFDD2D;
+      --flag-red:   #FF3B30;
+      --flag-green2:#FFE84D;
+      --white:      #FFFFFF;
+      --text:       #FFFFFF;
+      --text2:      rgba(255,255,255,0.65);
+      --text3:      rgba(255,255,255,0.38);
+      --green-pill: rgba(255,221,45,0.12);
+      --glass-bg:   rgba(255,255,255,0.06);
+      --glass-border: rgba(255,255,255,0.12);
+      --glass-highlight: rgba(255,255,255,0.35);
+      --radius:     14px;
+      --radius2:    20px;
+      --radius3:    28px;
+      --shadow:     0 4px 24px rgba(0,0,0,0.55);
+      --shadow2:    0 8px 48px rgba(0,0,0,0.70);
+      --transition: 0.25s ease;
+      --sidebar-w:  220px;
+      --topbar-h:   38px;
+      --header-h:   60px;
+    }
+
+    [data-theme="light"] {
+      --bg:         #F2F2F2;
+      --bg2:        #FAFAFA;
+      --bg3:        #EFEFEF;
+      --surface:    rgba(255,255,255,0.70);
+      --surface2:   rgba(255,255,255,0.90);
+      --border:     rgba(0,0,0,0.08);
+      --border2:    rgba(0,0,0,0.14);
+      --gold:       #FFDD2D;
+      --gold2:      #FFE84D;
+      --gold-dim:   rgba(255,221,45,0.18);
+      --gold-glow:  0 0 20px rgba(255,221,45,0.30);
+      --flag-green: #FFDD2D;
+      --flag-green2:#FFE84D;
+      --white:      #0C0C0C;
+      --text:       #0C0C0C;
+      --text2:      rgba(0,0,0,0.60);
+      --text3:      rgba(0,0,0,0.38);
+      --green-pill: rgba(255,221,45,0.18);
+      --glass-bg:   rgba(255,255,255,0.55);
+      --glass-border: rgba(0,0,0,0.08);
+      --glass-highlight: rgba(255,255,255,0.75);
+      --shadow:     0 2px 16px rgba(0,0,0,0.08);
+      --shadow2:    0 6px 32px rgba(0,0,0,0.12);
+    }
+
+    /* ===== БАЗА ===== */
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    html{scroll-behavior:smooth;font-size:15px}
+    body{
+      font-family:'Inter',sans-serif;
+      background:var(--bg);
+      color:var(--text);
+      min-height:100vh;
+      overflow-x:hidden;
+      line-height:1.55;
+      transition:background 0.3s ease
+    }
+    a{color:inherit;text-decoration:none}
+    button{cursor:pointer;font-family:inherit;border:none;background:none;color:inherit}
+    input,select,textarea{font-family:inherit;color:inherit}
+    ::-webkit-scrollbar{width:5px;height:5px}
+    ::-webkit-scrollbar-track{background:var(--bg2)}
+    ::-webkit-scrollbar-thumb{background:var(--border2);border-radius:3px}
+
+    /* ===== ОБЩИЕ КОМПОНЕНТЫ ===== */
+    .page-wrap{display:flex;flex-direction:column;min-height:100vh}
+
+    /* Верхняя плашка */
+    .cat-header{
+      background:var(--glass-bg);
+      backdrop-filter:blur(28px);
+      -webkit-backdrop-filter:blur(28px);
+      border-bottom:1px solid var(--glass-border);
+      padding:0 16px;
+      height:var(--header-h);
+      display:flex;
+      align-items:center;
+      gap:16px;
+      position:sticky;
+      top:0;
+      z-index:190
+    }
+    .back-btn{
+      display:flex;align-items:center;gap:8px;
+      font-size:13px;font-weight:600;color:var(--gold);
+      border:1px solid var(--border);
+      padding:8px 14px;border-radius:var(--radius);
+      background:var(--surface);
+      transition:var(--transition);
+      white-space:nowrap
+    }
+    .back-btn:hover{background:var(--gold-dim);border-color:var(--gold)}
+    .cat-title{
+      font-family:'Playfair Display',serif;
+      font-size:22px;font-weight:700;color:var(--white);
+      flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis
+    }
+    .theme-toggle-mini{
+      width:36px;height:36px;border-radius:50%;
+      background:var(--surface);border:1px solid var(--border);
+      display:flex;align-items:center;justify-content:center;
+      font-size:16px;cursor:pointer;transition:var(--transition);margin-left:auto
+    }
+    .theme-toggle-mini:hover{border-color:var(--gold)}
+
+    /* Поиск в шапке категории */
+    .cat-header-search{flex:1;position:relative;max-width:480px;min-width:0}
+    .chs-input-wrap{display:flex;align-items:center;gap:8px;background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:0 12px;height:38px;transition:border-color .2s}
+    .chs-input-wrap:focus-within{border-color:var(--gold)}
+    .chs-input-wrap i{width:16px;height:16px;stroke:var(--text3);flex-shrink:0}
+    .chs-input-wrap input{flex:1;min-width:0;background:none;border:none;outline:none;font-size:13px;color:var(--text)}
+    .chs-input-wrap input::placeholder{color:var(--text3)}
+    .chs-results{
+      position:absolute;top:calc(100% + 8px);left:0;right:0;
+      background:linear-gradient(155deg, var(--glass-highlight) 0%, var(--glass-bg) 55%, var(--glass-bg) 100%);
+      backdrop-filter:blur(26px) saturate(160%);-webkit-backdrop-filter:blur(26px) saturate(160%);
+      border:1px solid var(--glass-border);border-radius:14px;padding:6px;
+      display:none;flex-direction:column;gap:2px;max-height:340px;overflow-y:auto;
+      box-shadow:var(--shadow2);z-index:400;
+    }
+    .chs-results.show{display:flex}
+    .chs-item{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:9px;cursor:pointer;transition:var(--transition)}
+    .chs-item:hover{background:var(--gold-dim)}
+    .chs-item-icon{width:30px;height:30px;border-radius:8px;background:var(--gold-dim);color:var(--gold);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+    .chs-item-icon i{width:15px;height:15px;stroke:var(--gold)}
+    .chs-item-name{font-size:12px;font-weight:600;color:var(--white)}
+    .chs-item-sub{font-size:10px;color:var(--text3)}
+    .chs-empty{padding:14px;text-align:center;font-size:12px;color:var(--text3)}
+    @media(max-width:480px){ .back-btn span{display:none} .back-btn{padding:8px 10px} }
+
+    /* Контент */
+    .content{
+      flex:1;padding:20px;
+      max-width:1200px;margin:0 auto;width:100%
+    }
+
+    /* Заголовки секций + строка заголовка с подсказкой прокрутки/фильтрами */
+    .section-title-row{
+      display:flex;align-items:center;justify-content:space-between;
+      gap:12px;margin-bottom:16px;flex-wrap:wrap
+    }
+    .section-title{
+      font-family:'Playfair Display',serif;
+      font-size:20px;font-weight:700;color:var(--white);
+      margin:0;display:flex;align-items:center;gap:10px
+    }
+
+    /* ===== ИКОНКИ-БЕЙДЖИ В СТИЛЕ LIQUID GLASS (с чёткой обводкой) ===== */
+    .glass-icon{
+      width:36px;height:36px;border-radius:12px;
+      flex-shrink:0;
+      display:flex;align-items:center;justify-content:center;
+      background:linear-gradient(155deg, var(--glass-highlight) 0%, var(--glass-bg) 55%, var(--glass-bg) 100%);
+      backdrop-filter:blur(18px) saturate(160%);
+      -webkit-backdrop-filter:blur(18px) saturate(160%);
+      border:1.5px solid rgba(255,221,45,0.45);
+      box-shadow:
+        inset 0 1px 1px rgba(255,255,255,0.55),
+        inset 0 -6px 10px -6px rgba(0,0,0,0.25),
+        0 3px 14px rgba(0,0,0,0.22),
+        0 0 0 1px rgba(255,221,45,0.08);
+      position:relative;
+      overflow:hidden
+    }
+    .glass-icon::after{
+      content:'';
+      position:absolute;top:0;left:0;right:0;height:45%;
+      background:linear-gradient(180deg, rgba(255,255,255,0.4), transparent);
+      pointer-events:none
+    }
+    .glass-icon i{width:18px;height:18px;stroke:var(--gold);stroke-width:2.25;position:relative;z-index:1}
+
+    /* ===== ПОДСКАЗКА «ЛИСТАЙТЕ →» НАД КАРУСЕЛЬЮ ===== */
+    .scroll-hint{
+      display:flex;align-items:center;gap:3px;
+      font-size:11px;font-weight:700;color:var(--gold);
+      letter-spacing:0.2px;
+      opacity:0.9;transition:opacity 0.35s ease;
+      white-space:nowrap;flex-shrink:0
+    }
+    .scroll-hint.is-hidden{opacity:0}
+    .scroll-hint .hint-arrow{
+      display:flex;align-items:center;
+      animation:hintNudge 1.4s ease-in-out infinite
+    }
+    .scroll-hint .hint-arrow i{width:15px;height:15px;stroke:var(--gold)}
+    @keyframes hintNudge{
+      0%,100%{transform:translateX(0)}
+      50%{transform:translateX(5px)}
+    }
+    @media(max-width:480px){
+      .scroll-hint .hint-label{display:none}
+    }
+
+    /* ===== БОЛЬШАЯ КНОПКА-ПЕРЕКЛЮЧАТЕЛЬ КАТЕГОРИЙ ===== */
+    .all-hero{
+      background:linear-gradient(135deg, rgba(255,221,45,0.12) 0%, var(--surface));
+      border:2px solid var(--border);
+      border-radius:var(--radius3);
+      padding:26px 20px 20px;text-align:center;margin-bottom:24px;
+      cursor:pointer;transition:var(--transition);
+      position:relative;overflow:hidden
+    }
+    .all-hero:hover{
+      border-color:var(--gold);
+      box-shadow:0 0 30px rgba(255,221,45,0.2);
+      transform:translateY(-2px)
+    }
+    .hero-top-row{
+      display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:6px
+    }
+    .hero-cat-icon{width:30px;height:30px;border-radius:10px}
+    .hero-cat-icon i{width:15px;height:15px}
+    .all-hero h2{font-family:'Playfair Display',serif;font-size:24px;color:var(--gold);margin:0}
+    .all-hero p{color:var(--text2);font-size:14px}
+    .all-hero .hero-arrow{
+      display:inline-block;margin-top:10px;
+      transition:transform 0.3s ease;
+      animation:heroArrowPulse 1.8s ease-in-out infinite
+    }
+    .all-hero.open .hero-arrow{transform:rotate(180deg);animation:none}
+    @keyframes heroArrowPulse{
+      0%,100%{transform:translateY(0);opacity:0.65}
+      50%{transform:translateY(3px);opacity:1}
+    }
+    .all-hero .hero-hint{
+      margin:12px auto 0;
+      max-width:max-content;
+      font-size:13px;font-weight:700;
+      color:var(--gold);
+      background:var(--gold-dim);
+      border:1px solid rgba(255,221,45,0.35);
+      padding:7px 14px;border-radius:999px;
+      display:flex;align-items:center;justify-content:center;gap:6px
+    }
+    .all-hero.open .hero-hint{display:none}
+    .hero-jump-all{
+      position:relative;z-index:2;
+      display:inline-flex;align-items:center;gap:5px;
+      margin-top:12px;
+      font-size:12px;font-weight:700;color:var(--text2);
+      background:var(--surface2);border:1px solid var(--border2);
+      padding:6px 12px;border-radius:999px;
+      transition:var(--transition)
+    }
+    .hero-jump-all:hover{border-color:var(--gold);color:var(--gold);background:var(--gold-dim)}
+    .hero-jump-all i{width:13px;height:13px}
+
+    .all-cat-grid{
+      display:none;
+      grid-template-columns:repeat(auto-fill, minmax(150px,1fr));
+      gap:12px;margin-bottom:24px
+    }
+    .all-cat-grid.open{display:grid}
+    .all-cat-card{
+      background:var(--surface);
+      backdrop-filter:blur(16px);
+      -webkit-backdrop-filter:blur(16px);
+      border:1px solid var(--border);
+      border-radius:var(--radius2);
+      padding:18px 12px;
+      text-align:center;
+      transition:var(--transition);
+      cursor:pointer
+    }
+    .all-cat-card:hover{
+      border-color:var(--gold);
+      background:var(--gold-dim);
+      transform:translateY(-3px);
+      box-shadow:var(--gold-glow)
+    }
+    .all-cat-card.active{
+      border-color:var(--gold);
+      background:var(--gold-dim);
+      box-shadow:var(--gold-glow)
+    }
+    .all-cat-icon{font-size:30px;color:var(--gold);margin-bottom:8px}
+    .all-cat-name{font-weight:600;font-size:14px}
+    .all-cat-current-tag{
+      display:inline-block;margin-top:4px;
+      font-size:10px;font-weight:700;color:var(--gold)
+    }
+
+    /* ===== ПОДКАТЕГОРИИ (мельче, чем переключатель категорий) ===== */
+    .subcat-section{margin-bottom:8px}
+    .subcat-grid{
+      display:grid;
+      grid-template-columns:repeat(auto-fill, minmax(100px,1fr));
+      gap:10px;margin-bottom:24px
+    }
+    .subcat-card{
+      background:var(--surface);
+      border:1px solid var(--border);
+      border-radius:var(--radius);
+      padding:12px 8px;
+      text-align:center;
+      cursor:pointer;
+      transition:var(--transition)
+    }
+    .subcat-card:hover{border-color:var(--gold);background:var(--gold-dim);transform:translateY(-2px)}
+    .subcat-card.active{border-color:var(--gold);background:var(--gold-dim);box-shadow:var(--gold-glow)}
+    .subcat-card.active .subcat-name{color:var(--gold)}
+    .subcat-icon{margin:0 auto 6px;width:20px;height:20px}
+    .subcat-icon i{width:20px;height:20px;stroke:var(--gold)}
+    .subcat-name{font-weight:600;font-size:11.5px;color:var(--text2);line-height:1.25}
+
+    /* ===== TOP МЕСТА (ПЛИТКИ) ===== */
+    .top-grid{
+      display:grid;
+      grid-template-columns:repeat(3,1fr);
+      gap:10px;
+      margin-bottom:24px
+    }
+    .top-card{
+      background:var(--surface);
+      backdrop-filter:blur(24px);
+      -webkit-backdrop-filter:blur(24px);
+      border:1px solid var(--border);
+      border-radius:var(--radius2);
+      overflow:hidden;
+      cursor:pointer;
+      transition:var(--transition)
+    }
+    .top-card:hover{
+      border-color:var(--gold);
+      transform:translateY(-4px);
+      box-shadow:var(--gold-glow)
+    }
+    .top-img{
+      height:76px;
+      background:var(--bg3);
+      display:flex;align-items:center;justify-content:center;
+      font-size:42px;position:relative;overflow:hidden
+    }
+    .top-badge{
+      position:absolute;top:6px;left:6px;
+      background:var(--gold);color:#111;font-weight:800;
+      font-size:9px;padding:2px 7px;border-radius:9px
+    }
+    .top-body{padding:9px 10px}
+    .top-name{font-weight:700;font-size:12.5px;margin-bottom:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .top-meta{font-size:10px;color:var(--text3);display:flex;gap:6px;align-items:center}
+    .top-rating{color:var(--gold);font-weight:600}
+
+    /* ===== КАРУСЕЛИ ===== */
+    .carousel-wrapper{position:relative;margin-bottom:24px}
+    .carousel{
+      display:flex;gap:10px;
+      overflow-x:auto;scroll-snap-type:x mandatory;
+      padding-bottom:10px;scrollbar-width:none
+    }
+    .carousel::-webkit-scrollbar{display:none}
+    .car-card{
+      flex:0 0 160px;
+      scroll-snap-align:start;
+      background:var(--surface);
+      backdrop-filter:blur(24px);
+      -webkit-backdrop-filter:blur(24px);
+      border:1px solid var(--border);
+      border-radius:var(--radius2);
+      overflow:hidden;cursor:pointer;transition:var(--transition)
+    }
+    .car-card:hover{
+      border-color:var(--gold);
+      transform:translateY(-2px);
+      box-shadow:var(--shadow2)
+    }
+    .car-img{
+      height:70px;background:var(--bg3);
+      display:flex;align-items:center;justify-content:center;
+      font-size:40px;position:relative;overflow:hidden
+    }
+    .car-badge{
+      position:absolute;top:6px;left:6px;
+      background:var(--gold);color:#111;font-weight:800;
+      font-size:9px;padding:2px 7px;border-radius:9px
+    }
+    .car-body{padding:9px 10px}
+    .car-title{font-weight:700;font-size:12px;color:var(--white);margin-bottom:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .car-desc{
+      font-size:10px;color:var(--text2);line-height:1.35;
+      display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;
+      overflow:hidden;margin-bottom:6px
+    }
+    .car-price{font-weight:800;color:var(--gold);font-size:12.5px}
+
+    /* Пустое состояние для категорийных блоков */
+    .scoped-empty{
+      background:var(--surface);
+      border:1px dashed var(--border2);
+      border-radius:var(--radius2);
+      padding:20px;text-align:center;
+      color:var(--text3);font-size:13px;
+      margin-bottom:24px
+    }
+
+    /* ===== СПИСОК МЕСТ + ПАГИНАЦИЯ ===== */
+    .places-list{display:flex;flex-direction:column;gap:12px;margin-bottom:16px}
+    .place-row{
+      display:flex;align-items:center;gap:14px;
+      background:var(--surface);backdrop-filter:blur(16px);
+      -webkit-backdrop-filter:blur(16px);
+      border:1px solid var(--border);border-radius:var(--radius);
+      padding:14px 16px;cursor:pointer;transition:var(--transition)
+    }
+    .place-row:hover{
+      border-color:var(--gold);transform:translateX(4px);
+      box-shadow:0 4px 20px rgba(255,221,45,0.15)
+    }
+    .place-icon{
+      width:42px;height:42px;border-radius:12px;
+      background:var(--gold-dim);color:var(--gold);
+      display:flex;align-items:center;justify-content:center;
+      font-size:20px;flex-shrink:0
+    }
+    .place-info{flex:1;min-width:0}
+    .place-name{font-weight:600;font-size:14px;margin-bottom:4px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+    .paid-tag{
+      font-size:9px;font-weight:800;color:#111;background:var(--gold);
+      padding:2px 6px;border-radius:6px;text-transform:uppercase;letter-spacing:0.3px
+    }
+    .place-desc{font-size:12px;color:var(--text3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .place-phone{font-weight:600;color:var(--gold);font-size:13px;white-space:nowrap}
+    .places-empty{
+      background:var(--surface);border:1px dashed var(--border2);
+      border-radius:var(--radius2);padding:30px 20px;text-align:center;
+      color:var(--text2);font-size:14px
+    }
+    .pagination{
+      display:flex;justify-content:center;gap:6px;margin-bottom:24px
+    }
+    .page-btn{
+      min-width:36px;height:36px;
+      border:1px solid var(--border);border-radius:8px;
+      background:var(--surface);
+      display:flex;align-items:center;justify-content:center;
+      font-size:13px;font-weight:600;color:var(--text2);
+      cursor:pointer;transition:var(--transition)
+    }
+    .page-btn.active{background:var(--gold);color:#111;border-color:var(--gold)}
+    .page-btn:hover:not(.active){border-color:var(--gold);color:var(--gold)}
+
+    /* ===== ФИЛЬТР МЕСТ (обширная панель) ===== */
+    .pf-wrapper{position:relative}
+    .pf-btn{
+      position:relative;
+      width:38px;height:38px;border-radius:50%;
+      background:var(--surface);border:1.5px solid rgba(255,221,45,0.45);
+      display:flex;align-items:center;justify-content:center;
+      color:var(--gold);transition:var(--transition)
+    }
+    .pf-btn i{width:17px;height:17px;stroke:var(--gold)}
+    .pf-btn:hover{background:var(--gold-dim);border-color:var(--gold)}
+    .pf-btn.has-active{background:var(--gold-dim);box-shadow:var(--gold-glow)}
+    .pf-badge{
+      position:absolute;top:-4px;right:-4px;
+      min-width:16px;height:16px;padding:0 3px;border-radius:8px;
+      background:var(--gold);color:#111;font-size:9px;font-weight:800;
+      display:flex;align-items:center;justify-content:center
+    }
+
+    .pf-dropdown{
+      position:fixed;
+      width:min(420px, calc(100vw - 24px));
+      background:linear-gradient(155deg, var(--glass-highlight) 0%, var(--glass-bg) 55%, var(--glass-bg) 100%);
+      backdrop-filter:blur(26px) saturate(160%);
+      -webkit-backdrop-filter:blur(26px) saturate(160%);
+      border:1px solid var(--glass-border);
+      border-radius:var(--radius2);
+      padding:18px;
+      box-shadow:inset 0 1px 1px rgba(255,255,255,0.35), var(--shadow2);
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:14px;
+      max-height:calc(100vh - 24px);overflow-y:auto;
+      opacity:0;visibility:hidden;
+      transform:translateY(8px) scale(0.97);
+      transition:all 0.2s cubic-bezier(0.34,1.56,0.64,1);
+      z-index:999999
+    }
+    .pf-dropdown.show{opacity:1;visibility:visible;transform:translateY(0) scale(1)}
+    .pf-group{display:flex;flex-direction:column;gap:6px}
+    .pf-group.pf-span2{grid-column:1 / -1}
+    .pf-group label{
+      font-size:10px;font-weight:700;color:var(--text3);
+      text-transform:uppercase;letter-spacing:0.5px
+    }
+    .pf-select{
+      width:100%;padding:8px 10px;border-radius:10px;
+      border:1px solid var(--border);background:var(--bg3);
+      color:var(--text);font-size:13px;font-weight:500;
+      outline:none;appearance:none;transition:var(--transition)
+    }
+    .pf-select:focus{border-color:var(--gold);box-shadow:0 0 0 3px var(--gold-dim)}
+    .pf-chip-row{display:flex;gap:6px}
+    .pf-chip{
+      flex:1;text-align:center;font-size:12px;font-weight:600;
+      color:var(--text2);background:var(--bg3);border:1px solid var(--border);
+      padding:7px 4px;border-radius:9px;cursor:pointer;transition:var(--transition)
+    }
+    .pf-chip:hover{border-color:var(--gold);color:var(--gold)}
+    .pf-chip.active{background:var(--gold);color:#111;border-color:var(--gold);box-shadow:var(--gold-glow)}
+    .pf-tags{display:flex;flex-wrap:wrap;gap:6px}
+    .pf-tag{
+      font-size:11px;font-weight:600;color:var(--text2);
+      background:var(--bg3);border:1px solid var(--border);
+      padding:6px 10px;border-radius:999px;cursor:pointer;transition:var(--transition)
+    }
+    .pf-tag:hover{border-color:var(--gold);color:var(--gold)}
+    .pf-tag.active{background:var(--gold-dim);color:var(--gold);border-color:var(--gold)}
+    .pf-switch-row{
+      display:flex;align-items:center;justify-content:space-between;
+      background:var(--bg3);border:1px solid var(--border);
+      border-radius:10px;padding:9px 12px
+    }
+    .pf-switch-row span{font-size:12px;font-weight:600;color:var(--text2)}
+    .pf-switch{
+      position:relative;width:38px;height:22px;border-radius:999px;
+      background:var(--border2);transition:var(--transition);flex-shrink:0;cursor:pointer
+    }
+    .pf-switch::after{
+      content:'';position:absolute;top:2px;left:2px;
+      width:18px;height:18px;border-radius:50%;background:#fff;
+      transition:var(--transition);box-shadow:0 1px 3px rgba(0,0,0,0.3)
+    }
+    .pf-switch.on{background:var(--gold)}
+    .pf-switch.on::after{transform:translateX(16px)}
+    .pf-actions{
+      grid-column:1 / -1;display:flex;gap:10px;margin-top:2px
+    }
+    .pf-reset,.pf-apply{
+      flex:1;padding:10px;border-radius:10px;font-size:13px;font-weight:700;
+      transition:var(--transition);border:1px solid var(--border)
+    }
+    .pf-reset{background:var(--surface);color:var(--text2)}
+    .pf-reset:hover{border-color:var(--border2);color:var(--text)}
+    .pf-apply{background:var(--gold);color:#111;border-color:var(--gold)}
+    .pf-apply:hover{box-shadow:var(--gold-glow)}
+    @media(max-width:480px){
+      .pf-dropdown{grid-template-columns:1fr}
+    }
+
+    /* ===== РЕКЛАМА И КНОПКА ДОБАВИТЬ ===== */
+    .ad-placeholder{
+      background:linear-gradient(135deg, rgba(255,221,45,0.08), transparent);
+      border:1px dashed var(--gold);border-radius:var(--radius2);
+      padding:24px;text-align:center;color:var(--text2);margin-bottom:24px;
+      display:flex;flex-direction:column;align-items:center;gap:8px
+    }
+    .ad-placeholder i{stroke:var(--gold);opacity:0.6}
+    .add-place-btn{
+      display:inline-flex;align-items:center;gap:8px;
+      background:var(--surface);border:1px solid var(--border);
+      border-radius:10px;padding:10px 20px;
+      font-size:13px;font-weight:600;color:var(--gold);
+      cursor:pointer;transition:var(--transition);margin-bottom:24px
+    }
+    .add-place-btn:hover{background:var(--gold-dim);border-color:var(--gold)}
+
+    /* ===== АДАПТИВ ===== */
+    @media(max-width:768px){
+      .content{padding:12px}
+      .top-grid{
+        display:flex;
+        gap:8px;
+        overflow-x:auto;
+        scroll-snap-type:x mandatory;
+        padding-bottom:8px;
+        grid-template-columns:none
+      }
+      .top-card{flex:0 0 150px;scroll-snap-align:start}
+      .car-card{flex:0 0 140px}
+      .car-img{height:60px}
+
+      /* Большая кнопка-переключатель — компактнее на телефоне */
+      .all-hero{padding:14px 14px 12px !important}
+      .hero-cat-icon{width:24px !important;height:24px !important}
+      .hero-cat-icon i{width:13px !important;height:13px !important}
+      .all-hero h2{font-size:17px !important}
+      .all-hero p{font-size:11.5px !important}
+      .hero-arrow{width:18px !important;height:18px !important}
+      .all-hero .hero-hint{font-size:11px !important;padding:5px 10px !important;margin-top:8px !important}
+      .hero-jump-all{font-size:11px !important;padding:5px 10px !important;margin-top:8px !important}
+
+      /* Плитки-переключатель категорий — как на главной (3 в ряд) */
+      .all-cat-grid{grid-template-columns:repeat(3,1fr) !important;gap:8px !important}
+      .all-cat-card{padding:10px 4px !important}
+      .all-cat-icon{font-size:22px !important;margin-bottom:4px !important}
+      .all-cat-name{font-size:10.5px !important}
+      .all-cat-current-tag{font-size:8.5px !important}
+
+      /* Плитки подкатегорий — ещё мельче (4 в ряд) */
+      .subcat-grid{grid-template-columns:repeat(4,1fr) !important;gap:6px !important}
+      .subcat-card{padding:8px 4px !important}
+      .subcat-icon{width:16px !important;height:16px !important;margin-bottom:4px !important}
+      .subcat-icon i{width:16px !important;height:16px !important}
+      .subcat-name{font-size:9.5px !important}
+    }
+    @media(max-width:400px){
+      .top-card{flex:0 0 130px}
+      .car-card{flex:0 0 120px}
+      .subcat-grid{grid-template-columns:repeat(3,1fr) !important}
+    }
+  </style>
+</head>
+<body>
+<div class="page-wrap">
+  <!-- ШАПКА -->
+  <header class="cat-header">
+    <a href="index.html" class="back-btn">
+      <i data-lucide="arrow-left" style="width:18px;height:18px"></i> <span>Назад</span>
+    </a>
+    <div class="cat-header-search">
+      <div class="chs-input-wrap">
+        <i data-lucide="search"></i>
+        <input type="text" id="catSearchInput" placeholder="Найти заведение…" autocomplete="off"/>
+      </div>
+      <div class="chs-results" id="catSearchResults"></div>
+    </div>
+    <button class="theme-toggle-mini" onclick="toggleTheme()" id="themeBtn">☀️</button>
+  </header>
+
+  <main class="content">
+    <!-- ПЕРЕКЛЮЧАТЕЛЬ КАТЕГОРИЙ (виден всегда, на любой странице) -->
+    <div id="allCatSection">
+      <div class="all-hero" id="allHero" onclick="toggleAllCategories()">
+        <div class="hero-top-row">
+          <span class="glass-icon hero-cat-icon" id="heroCatIcon"><i data-lucide="grid-3x3"></i></span>
+          <h2 id="heroTitle">Все категории</h2>
+        </div>
+        <p id="heroSubtitle">Выберите направление</p>
+        <i data-lucide="chevron-down" class="hero-arrow" id="heroArrow" style="width:24px;height:24px"></i>
+        <div class="hero-hint">
+          <i data-lucide="mouse-pointer-click" style="width:15px;height:15px"></i>
+          Нажмите, чтобы сменить категорию
+        </div>
+        <a href="category.html?cat=all" class="hero-jump-all" id="heroJumpAll" onclick="event.stopPropagation()" style="display:none">
+          <i data-lucide="layout-grid"></i> Все категории целиком
+        </a>
+      </div>
+      <div class="all-cat-grid" id="allCatGrid"></div>
+    </div>
+
+    <!-- ПОДКАТЕГОРИИ (зависят от текущей категории, скрыты для "Все категории") -->
+    <div class="subcat-section" id="subcatSection">
+      <div class="section-title-row">
+        <div class="section-title"><span class="glass-icon"><i data-lucide="layout-grid"></i></span> Подкатегории</div>
+      </div>
+      <div class="subcat-grid" id="subcatGrid"></div>
+    </div>
+
+    <!-- ТОП МЕСТА -->
+    <div class="section-title-row">
+      <div class="section-title"><span class="glass-icon"><i data-lucide="star"></i></span> Топ места</div>
+      <div class="scroll-hint" id="topScrollHint">
+        <span class="hint-label">Листайте</span>
+        <span class="hint-arrow"><i data-lucide="chevron-right"></i></span>
+      </div>
+    </div>
+    <div class="carousel-wrapper" id="topWrapper">
+      <div class="top-grid" id="topPlaces"></div>
+    </div>
+
+    <!-- ГОРЯЧЕЕ -->
+    <div class="section-title-row">
+      <div class="section-title"><span class="glass-icon"><i data-lucide="flame"></i></span> Горячее</div>
+      <div class="scroll-hint" id="hotScrollHint">
+        <span class="hint-label">Листайте</span>
+        <span class="hint-arrow"><i data-lucide="chevron-right"></i></span>
+      </div>
+    </div>
+    <div class="carousel-wrapper" id="hotWrapper">
+      <div class="carousel" id="hotCarousel"></div>
+    </div>
+
+    <!-- СКИДКИ -->
+    <div class="section-title-row">
+      <div class="section-title"><span class="glass-icon"><i data-lucide="percent"></i></span> Скидки</div>
+      <div class="scroll-hint" id="discountScrollHint">
+        <span class="hint-label">Листайте</span>
+        <span class="hint-arrow"><i data-lucide="chevron-right"></i></span>
+      </div>
+    </div>
+    <div class="carousel-wrapper" id="discountWrapper">
+      <div class="carousel" id="discountCarousel"></div>
+    </div>
+
+    <!-- ВСЕ МЕСТА + ФИЛЬТРЫ -->
+    <div class="section-title-row">
+      <div class="section-title"><span class="glass-icon"><i data-lucide="list"></i></span> Все места</div>
+      <div class="pf-wrapper">
+        <button class="pf-btn" id="pfBtn" onclick="togglePlaceFilters(event)">
+          <i data-lucide="sliders-horizontal"></i>
+          <span class="pf-badge" id="pfBadge" style="display:none">0</span>
+        </button>
+        <div class="pf-dropdown" id="pfDropdown">
+
+          <div class="pf-group">
+            <label>📍 Город</label>
+            <select class="pf-select" id="pfCity">
+              <option value="">Все города</option>
+            </select>
+          </div>
+
+          <div class="pf-group">
+            <label>↕️ Сортировка</label>
+            <select class="pf-select" id="pfSort">
+              <option value="popular">По популярности</option>
+              <option value="rating">По рейтингу</option>
+              <option value="price_asc">Сначала дешевле</option>
+              <option value="price_desc">Сначала дороже</option>
+            </select>
+          </div>
+
+          <div class="pf-group pf-span2">
+            <label>⭐ Рейтинг</label>
+            <div class="pf-chip-row" id="pfRatingRow">
+              <span class="pf-chip active" data-val="0">Любой</span>
+              <span class="pf-chip" data-val="4.0">4.0+</span>
+              <span class="pf-chip" data-val="4.5">4.5+</span>
+            </div>
+          </div>
+
+          <div class="pf-group pf-span2">
+            <label>💸 Средний чек</label>
+            <select class="pf-select" id="pfPrice">
+              <option value="any">Любой</option>
+              <option value="low">До 500 ₽</option>
+              <option value="mid">500 – 1500 ₽</option>
+              <option value="high">От 1500 ₽</option>
+            </select>
+          </div>
+
+          <div class="pf-group pf-span2">
+            <label>🏷️ Особенности</label>
+            <div class="pf-tags" id="pfTags"></div>
+          </div>
+
+          <div class="pf-group pf-span2">
+            <div class="pf-switch-row">
+              <span>Открыто прямо сейчас (24/7)</span>
+              <div class="pf-switch" id="pfOpenSwitch" onclick="togglePfSwitch()"></div>
+            </div>
+          </div>
+
+          <div class="pf-actions">
+            <button class="pf-reset" onclick="resetPlaceFilters()">Сбросить</button>
+            <button class="pf-apply" onclick="applyPlaceFiltersClick()">Показать</button>
+          </div>
+
+        </div>
+      </div>
+    </div>
+    <div class="places-list" id="placesList"></div>
+    <div class="pagination" id="pagination"></div>
+
+    <!-- РЕКЛАМА -->
+    <div class="ad-placeholder">
+      <i data-lucide="megaphone" style="width:32px;height:32px"></i>
+      <span>Здесь может быть ваша реклама</span>
+      <span style="font-size:11px">Свяжитесь с нами для размещения</span>
+    </div>
+
+    <!-- ДОБАВИТЬ МЕСТО -->
+    <button class="add-place-btn" onclick="alert('Функция добавления места будет доступна в админ-панели (Supabase).')">
+      <i data-lucide="plus-circle" style="width:18px;height:18px"></i> Добавить своё место
+    </button>
+  </main>
+</div>
+
+<script>
+/* ===== ТЕМА ===== */
+function toggleTheme(){
+  const d=document.documentElement;
+  d.dataset.theme=d.dataset.theme==='light'?'dark':'light';
+  localStorage.setItem('theme',d.dataset.theme);
+  updateThemeIcon();
+}
+function updateThemeIcon(){
+  const btn=document.getElementById('themeBtn');
+  if(btn)btn.textContent=document.documentElement.dataset.theme==='light'?'☀️':'🌙';
+}
+(function(){
+  const t=localStorage.getItem('theme');
+  if(t)document.documentElement.dataset.theme=t;
+  updateThemeIcon();
+})();
+
+/* ===== КАТЕГОРИЯ ИЗ URL ===== */
+const params=new URLSearchParams(window.location.search);
+const cat=params.get('cat')||'cafe';
+const titles={
+  cafe:'Кафе и рестораны', shop:'Магазины и рынки', taxi:'Такси',
+  health:'Здоровье', tour:'Экскурсии и культура', hotel:'Гостиницы и санатории',
+  service:'Услуги и сервис', entertain:'Развлечения, пляжи и спорт',
+  auto:'Авто и транспорт', education:'Образование', all:'Все категории'
+};
+document.title=(titles[cat]||'Категория')+' – Апсны Гид';
+
+// Простая иконка для каждой категории
+function getIcon(c){
+  const map={cafe:'coffee',shop:'shopping-bag',taxi:'car',health:'stethoscope',
+    tour:'landmark',hotel:'building-2',service:'wrench',entertain:'waves',
+    auto:'car-front',education:'graduation-cap'};
+  return map[c]||'grid-3x3';
+}
+
+/* ===== ССЫЛКА НА ЛИЧНУЮ СТРАНИЦУ ЗАВЕДЕНИЯ =====
+   id — настоящий id строки в Supabase, place.html сам загрузит по нему данные. */
+function placeUrl(id){
+  return 'place/place.html?id='+encodeURIComponent(id);
+}
+
+/* ===== БОЛЬШАЯ КНОПКА: заголовок меняется под текущую категорию ===== */
+document.getElementById('heroTitle').textContent = titles[cat] || 'Все категории';
+document.getElementById('heroCatIcon').querySelector('i').setAttribute('data-lucide', cat==='all' ? 'grid-3x3' : getIcon(cat));
+if(cat==='all'){
+  document.getElementById('heroSubtitle').textContent='Выберите направление';
+} else {
+  document.getElementById('heroSubtitle').textContent='Нажмите, чтобы выбрать другую категорию';
+  document.getElementById('heroJumpAll').style.display='inline-flex';
+}
+
+/* ===== ПЕРЕКЛЮЧАТЕЛЬ «ВСЕ КАТЕГОРИИ» ===== */
+const grid=document.getElementById('allCatGrid');
+const allCats=Object.keys(titles).filter(c=>c!=='all');
+grid.innerHTML=allCats.map(c=>
+  `<a href="category.html?cat=${c}" class="all-cat-card${c===cat?' active':''}">
+    <div class="all-cat-icon"><i data-lucide="${getIcon(c)}"></i></div>
+    <div class="all-cat-name">${titles[c]}</div>
+    ${c===cat?'<div class="all-cat-current-tag">Сейчас здесь</div>':''}
+  </a>`
+).join('');
+
+if(cat==='all'){
+  document.getElementById('allCatGrid').classList.add('open');
+  document.getElementById('allHero').classList.add('open');
+}
+
+function toggleAllCategories(){
+  const grid=document.getElementById('allCatGrid');
+  const hero=document.getElementById('allHero');
+  grid.classList.toggle('open');
+  hero.classList.toggle('open');
+}
+
+/* ===== ПОДКАТЕГОРИИ ПО КАЖДОЙ КАТЕГОРИИ ===== */
+const subcats={
+  cafe:[
+    {name:'Рестораны',icon:'utensils'},{name:'Кафе',icon:'coffee'},
+    {name:'Кофейни',icon:'cup-soda'},{name:'Бары и пабы',icon:'beer'},
+    {name:'Фастфуд',icon:'sandwich'},{name:'Пекарни и кондитерские',icon:'croissant'},
+    {name:'Столовые',icon:'utensils-crossed'},{name:'Доставка еды',icon:'bike'}
+  ],
+  shop:[
+    {name:'Продукты',icon:'shopping-basket'},{name:'Рынки и базары',icon:'store'},
+    {name:'Электроника',icon:'smartphone'},{name:'Одежда и обувь',icon:'shirt'},
+    {name:'Цветочные',icon:'flower-2'},{name:'Хозтовары',icon:'hammer'},
+    {name:'Ювелирные',icon:'gem'},{name:'Сувениры и подарки',icon:'gift'},
+    {name:'Стройматериалы',icon:'package'},{name:'Зоотовары',icon:'paw-print'}
+  ],
+  taxi:[
+    {name:'Городское такси',icon:'car'},{name:'Межгород',icon:'route'},
+    {name:'Грузовое такси',icon:'truck'},{name:'Трансфер в аэропорт',icon:'plane'}
+  ],
+  health:[
+    {name:'Аптеки',icon:'pill'},{name:'Больницы',icon:'hospital'},
+    {name:'Медпункты',icon:'cross'},{name:'Стоматологии',icon:'smile'},
+    {name:'Диагностика и анализы',icon:'flask-conical'},{name:'Частные клиники',icon:'stethoscope'}
+  ],
+  tour:[
+    {name:'Экскурсии',icon:'compass'},{name:'Храмы',icon:'church'},
+    {name:'Мечети',icon:'moon-star'},{name:'Крепости',icon:'castle'},
+    {name:'Музеи',icon:'landmark'},{name:'Гиды и тургруппы',icon:'users'}
+  ],
+  hotel:[
+    {name:'Гостиницы',icon:'building-2'},{name:'Санатории',icon:'heart-pulse'},
+    {name:'Гостевые дома',icon:'home'},{name:'Пансионаты',icon:'tent'},
+    {name:'Апартаменты',icon:'building'},{name:'Хостелы',icon:'bed'}
+  ],
+  service:[
+    {name:'Ремонт техники',icon:'wrench'},{name:'Красота и спа',icon:'sparkles'},
+    {name:'Банки',icon:'landmark'},{name:'Аренда',icon:'key'},
+    {name:'Юридические услуги',icon:'scale'},{name:'Клининг',icon:'spray-can'},
+    {name:'Фотоуслуги',icon:'camera'},{name:'Ателье',icon:'scissors'}
+  ],
+  entertain:[
+    {name:'Пляжи',icon:'umbrella'},{name:'Спортзалы',icon:'dumbbell'},
+    {name:'Ночные клубы',icon:'party-popper'},{name:'Кинотеатры',icon:'clapperboard'},
+    {name:'Парки',icon:'trees'},{name:'Бассейны',icon:'waves'},
+    {name:'Активный отдых',icon:'mountain'}
+  ],
+  auto:[
+    {name:'Эвакуатор',icon:'truck'},{name:'Автомойки',icon:'droplets'},
+    {name:'Аренда авто',icon:'key-round'},{name:'Заправки',icon:'fuel'},
+    {name:'Автосервис',icon:'wrench'},{name:'Шиномонтаж',icon:'circle-dot'},
+    {name:'Автозапчасти',icon:'cog'}
+  ],
+  education:[
+    {name:'Школы',icon:'school'},{name:'Детские сады',icon:'baby'},
+    {name:'Курсы и репетиторы',icon:'book-open'},{name:'Языковые школы',icon:'languages'},
+    {name:'Вузы и колледжи',icon:'graduation-cap'}
+  ]
+};
+function renderSubcats(){
+  const section=document.getElementById('subcatSection');
+  const list=subcats[cat];
+  if(!list){ section.style.display='none'; return; }
+  section.style.display='';
+  document.getElementById('subcatGrid').innerHTML=list.map(s=>`
+    <div class="subcat-card" onclick="onSubcatClick(this,'${s.name.replace(/'/g,"\\'")}')">
+      <div class="subcat-icon"><i data-lucide="${s.icon}"></i></div>
+      <div class="subcat-name">${s.name}</div>
+    </div>
+  `).join('');
+}
+function jumpToPlacesList(){
+  document.getElementById('placesList').scrollIntoView({behavior:'smooth', block:'start'});
+}
+function onSubcatClick(el, name){
+  const wasActive=el.classList.contains('active');
+  document.querySelectorAll('.subcat-card').forEach(c=>c.classList.remove('active'));
+  activeFilters.subcategory = wasActive ? '' : name;
+  if(!wasActive) el.classList.add('active');
+  updateFilterBadge();
+  currentPage=1;
+  renderPlaces();
+  jumpToPlacesList();
+}
+
+/* ===== ДАННЫЕ ИЗ SUPABASE (таблица places) ===== */
+const CITY_LABELS={sukhum:'Сухум',gagra:'Гагра',gudauta:'Гудаута','novy-afon':'Новый Афон',pitsunda:'Пицунда',ochamchyra:'Очамчыра',tkuarchal:'Ткуарчал'};
+const CITY_CODES=Object.keys(CITY_LABELS);
+let places=[]; // заведения текущей категории (или все, если cat==='all') — грузятся из Supabase
+
+function priceNumber(str){
+  if(!str) return null;
+  const m=String(str).match(/(\d[\d\s]*)/);
+  return m ? parseInt(m[1].replace(/\s/g,''),10) : null;
+}
+function placeTags(p){
+  return (p.tags||'').split(',').map(t=>t.trim()).filter(Boolean);
+}
+function isOpen247(p){
+  return !!(p.hours && /круглосуточ/i.test(p.hours));
+}
+async function loadPlaces(){
+  let query=sb.from('places').select('*');
+  if(cat!=='all') query=query.eq('category', cat);
+  const {data, error}=await query;
+  if(error){ console.error('Ошибка загрузки заведений из Supabase:', error); places=[]; }
+  else { places=data||[]; }
+}
+
+function renderTop(){
+  const wrapper=document.getElementById('topWrapper');
+  const filtered=places.filter(p=>p.is_top).slice(0,6);
+  if(filtered.length===0){
+    wrapper.innerHTML=`<div class="scoped-empty">Пока нет топ-мест в категории «${titles[cat]||'Все категории'}»</div>`;
+    return;
+  }
+  wrapper.innerHTML='<div class="top-grid" id="topPlaces"></div>';
+  document.getElementById('topPlaces').innerHTML=filtered.map(p=>`
+    <div class="top-card" onclick="location.href='${placeUrl(p.id)}'">
+      <div class="top-img" style="${p.image_1?`background-image:url(${p.image_1});background-size:cover;background-position:center`:''}">
+        <span class="top-badge">Топ</span>
+        <i data-lucide="${getIcon(p.category)}" style="stroke:var(--gold);width:36px;height:36px;opacity:0.8"></i>
+      </div>
+      <div class="top-body">
+        <div class="top-name">${p.name}</div>
+        <div class="top-meta">
+          <span>${CITY_LABELS[p.city]||p.city}</span>
+          <span class="top-rating">★ ${Number(p.rating).toFixed(1)}</span>
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+function renderCarousel(id,items,badgeField,badgeFallback){
+  const container=document.getElementById(id);
+  container.innerHTML=items.map(p=>`
+    <div class="car-card" onclick="location.href='${placeUrl(p.id)}'">
+      <div class="car-img" style="${p.image_1?`background-image:url(${p.image_1});background-size:cover;background-position:center`:''}">
+        <span class="car-badge">${p[badgeField]||badgeFallback}</span>
+        <i data-lucide="${getIcon(p.category)}" style="stroke:var(--text3)"></i>
+      </div>
+      <div class="car-body">
+        <div class="car-title">${p.name}</div>
+        <div class="car-desc">${p.description||''}</div>
+        <div class="car-price">${p.price_label||''}</div>
+      </div>
+    </div>
+  `).join('');
+}
+function renderScopedCarousel(wrapperId, containerId, items, emptyLabel, badgeField, badgeFallback){
+  const wrapper=document.getElementById(wrapperId);
+  if(items.length===0){
+    wrapper.innerHTML=`<div class="scoped-empty">${emptyLabel} «${titles[cat]||'Все категории'}» пока нет</div>`;
+    return;
+  }
+  wrapper.innerHTML=`<div class="carousel" id="${containerId}"></div>`;
+  renderCarousel(containerId, items, badgeField, badgeFallback);
+}
+
+/* ===== ПОИСК В ШАПКЕ (живой запрос к Supabase, переход на страницу заведения) ===== */
+const catSearchInput=document.getElementById('catSearchInput');
+const catSearchResults=document.getElementById('catSearchResults');
+function renderCatSearchResults(list){
+  if(!list.length){
+    catSearchResults.innerHTML='<div class="chs-empty">Ничего не найдено</div>';
+  } else {
+    catSearchResults.innerHTML=list.map(p=>`
+      <div class="chs-item" onclick="location.href='${placeUrl(p.id)}'">
+        <span class="chs-item-icon"><i data-lucide="${getIcon(p.category)}"></i></span>
+        <div>
+          <div class="chs-item-name">${p.name}</div>
+          <div class="chs-item-sub">${CITY_LABELS[p.city]||p.city} · ${titles[p.category]||''}</div>
+        </div>
+      </div>
+    `).join('');
+  }
+  lucide.createIcons();
+  catSearchResults.classList.add('show');
+}
+let catSearchTimer=null;
+catSearchInput.addEventListener('input', ()=>{
+  const v=catSearchInput.value.trim();
+  if(!v){ catSearchResults.classList.remove('show'); return; }
+  clearTimeout(catSearchTimer);
+  catSearchTimer=setTimeout(async ()=>{
+    const {data,error}=await sb.from('places').select('id,name,category,city,rating').ilike('name','%'+v+'%').limit(6);
+    renderCatSearchResults(error?[]:(data||[]));
+  }, 250);
+});
+catSearchInput.addEventListener('focus', ()=>{ if(catSearchInput.value.trim()) catSearchResults.classList.add('show'); });
+catSearchInput.addEventListener('keydown', (e)=>{
+  if(e.key==='Enter'){
+    const first=catSearchResults.querySelector('.chs-item');
+    if(first) first.click();
+  }
+});
+document.addEventListener('click', (e)=>{
+  if(!e.target.closest('.cat-header-search')) catSearchResults.classList.remove('show');
+});
+
+/* Заполняем select городов и облако тегов (из реально встречающихся тегов) в панели фильтров */
+function initFilterControls(){
+  const citySelect=document.getElementById('pfCity');
+  citySelect.innerHTML='<option value="">Все города</option>'+CITY_CODES.map(c=>`<option value="${c}">${CITY_LABELS[c]}</option>`).join('');
+
+  const allTags=new Set();
+  places.forEach(p=>placeTags(p).forEach(t=>allTags.add(t)));
+  const tagsWrap=document.getElementById('pfTags');
+  tagsWrap.innerHTML=[...allTags].length
+    ? [...allTags].map(t=>`<span class="pf-tag" data-tag="${t}">${t}</span>`).join('')
+    : '<span style="font-size:11px;color:var(--text3)">Пока нет тегов</span>';
+}
+
+let activeFilters={city:'',rating:0,price:'any',sort:'popular',openOnly:false,tags:new Set(),subcategory:''};
+let currentPage=1;
+const PAGE_SIZE=8;
+
+document.getElementById('pfRatingRow').addEventListener('click', (e)=>{
+  const chip=e.target.closest('.pf-chip');
+  if(!chip)return;
+  document.querySelectorAll('#pfRatingRow .pf-chip').forEach(c=>c.classList.remove('active'));
+  chip.classList.add('active');
+});
+document.getElementById('pfTags').addEventListener('click', (e)=>{
+  const tag=e.target.closest('.pf-tag');
+  if(!tag)return;
+  tag.classList.toggle('active');
+});
+function togglePfSwitch(){
+  document.getElementById('pfOpenSwitch').classList.toggle('on');
+}
+
+function readFiltersFromUI(){
+  activeFilters.city=document.getElementById('pfCity').value;
+  localStorage.setItem('apsny_city', activeFilters.city); // держим город одинаковым на всех страницах
+  activeFilters.sort=document.getElementById('pfSort').value;
+  activeFilters.price=document.getElementById('pfPrice').value;
+  activeFilters.rating=parseFloat(document.querySelector('#pfRatingRow .pf-chip.active').dataset.val);
+  activeFilters.openOnly=document.getElementById('pfOpenSwitch').classList.contains('on');
+  activeFilters.tags=new Set([...document.querySelectorAll('#pfTags .pf-tag.active')].map(t=>t.dataset.tag));
+}
+function countActiveFilters(){
+  let n=0;
+  if(activeFilters.city)n++;
+  if(activeFilters.rating>0)n++;
+  if(activeFilters.price!=='any')n++;
+  if(activeFilters.openOnly)n++;
+  if(activeFilters.subcategory)n++;
+  n+=activeFilters.tags.size;
+  return n;
+}
+function updateFilterBadge(){
+  const n=countActiveFilters();
+  const badge=document.getElementById('pfBadge');
+  const btn=document.getElementById('pfBtn');
+  if(n>0){
+    badge.style.display='flex';
+    badge.textContent=n;
+    btn.classList.add('has-active');
+  } else {
+    badge.style.display='none';
+    btn.classList.remove('has-active');
+  }
+}
+function applyPlaceFiltersClick(){
+  readFiltersFromUI();
+  updateFilterBadge();
+  currentPage=1;
+  renderPlaces();
+  document.getElementById('pfDropdown').classList.remove('show');
+}
+function resetPlaceFilters(){
+  document.getElementById('pfCity').value='';
+  document.getElementById('pfSort').value='popular';
+  document.getElementById('pfPrice').value='any';
+  document.querySelectorAll('#pfRatingRow .pf-chip').forEach(c=>c.classList.remove('active'));
+  document.querySelector('#pfRatingRow .pf-chip[data-val="0"]').classList.add('active');
+  document.querySelectorAll('#pfTags .pf-tag').forEach(t=>t.classList.remove('active'));
+  document.getElementById('pfOpenSwitch').classList.remove('on');
+  document.querySelectorAll('.subcat-card').forEach(c=>c.classList.remove('active'));
+  activeFilters={city:'',rating:0,price:'any',sort:'popular',openOnly:false,tags:new Set(),subcategory:''};
+  localStorage.setItem('apsny_city',''); // сброс города действует на всех страницах
+  updateFilterBadge();
+  currentPage=1;
+  renderPlaces();
+}
+
+function getBasePlacesForCategory(){
+  if(cat==='all'){
+    return [...places].sort((a,b)=>(Number(b.is_promoted)-Number(a.is_promoted))||(b.rating-a.rating));
+  }
+  return [...places];
+}
+function applyPlaceFilters(list){
+  let out=list.filter(p=>{
+    if(activeFilters.city && p.city!==activeFilters.city) return false;
+    if(activeFilters.rating>0 && p.rating<activeFilters.rating) return false;
+    const priceNum=priceNumber(p.price_label);
+    if(activeFilters.price==='low' && !(priceNum!=null && priceNum<=500)) return false;
+    if(activeFilters.price==='mid' && !(priceNum!=null && priceNum>500 && priceNum<=1500)) return false;
+    if(activeFilters.price==='high' && !(priceNum!=null && priceNum>1500)) return false;
+    if(activeFilters.openOnly && !isOpen247(p)) return false;
+    if(activeFilters.subcategory && p.subcategory!==activeFilters.subcategory) return false;
+    if(activeFilters.tags.size>0){
+      const pTags=placeTags(p);
+      const hasAll=[...activeFilters.tags].every(t=>pTags.includes(t));
+      if(!hasAll) return false;
+    }
+    return true;
+  });
+  if(activeFilters.sort==='rating') out.sort((a,b)=>b.rating-a.rating);
+  else if(activeFilters.sort==='price_asc') out.sort((a,b)=>(priceNumber(a.price_label)??Infinity)-(priceNumber(b.price_label)??Infinity));
+  else if(activeFilters.sort==='price_desc') out.sort((a,b)=>(priceNumber(b.price_label)??-Infinity)-(priceNumber(a.price_label)??-Infinity));
+  else if(cat==='all') out.sort((a,b)=>(Number(b.is_promoted)-Number(a.is_promoted))||(b.rating-a.rating));
+  return out;
+}
+
+function renderPlaces(){
+  const base=getBasePlacesForCategory();
+  const filtered=applyPlaceFilters(base);
+  const totalPages=Math.max(1, Math.ceil(filtered.length/PAGE_SIZE));
+  if(currentPage>totalPages) currentPage=totalPages;
+  const start=(currentPage-1)*PAGE_SIZE;
+  const pageItems=filtered.slice(start, start+PAGE_SIZE);
+  const container=document.getElementById('placesList');
+
+  if(pageItems.length===0){
+    container.innerHTML=`<div class="places-empty">Ничего не найдено под эти фильтры 🙁<br>Попробуйте изменить параметры или нажмите «Сбросить».</div>`;
+  } else {
+    container.innerHTML=pageItems.map(p=>{
+      const tags=placeTags(p);
+      return `
+      <div class="place-row" onclick="location.href='${placeUrl(p.id)}'">
+        <div class="place-icon"><i data-lucide="${getIcon(p.category)}"></i></div>
+        <div class="place-info">
+          <div class="place-name">${p.name}${p.is_promoted?'<span class="paid-tag">Продвигается</span>':''}</div>
+          <div class="place-desc">${CITY_LABELS[p.city]||p.city} · ★ ${Number(p.rating).toFixed(1)}${p.price_label?' · '+p.price_label:''}${tags.length?' · '+tags.join(', '):''}</div>
+        </div>
+        <div class="place-phone">${p.phone||'Уточняется'}</div>
+      </div>`;
+    }).join('');
+  }
+  lucide.createIcons();
+  renderPagination(totalPages);
+}
+function renderPagination(totalPages){
+  const container=document.getElementById('pagination');
+  if(totalPages<=1){ container.innerHTML=''; return; }
+  let html='';
+  for(let i=1;i<=totalPages;i++){
+    html+=`<div class="page-btn${i===currentPage?' active':''}" onclick="goToPage(${i})">${i}</div>`;
+  }
+  container.innerHTML=html;
+}
+function goToPage(p){
+  currentPage=p;
+  renderPlaces();
+  document.getElementById('placesList').scrollIntoView({behavior:'smooth', block:'start'});
+}
+
+/* ===== ОТКРЫТИЕ/ЗАКРЫТИЕ ПАНЕЛИ ФИЛЬТРОВ (fixed-позиционирование от кнопки) ===== */
+function togglePlaceFilters(e){
+  e.preventDefault();
+  e.stopPropagation();
+  const dropdown=document.getElementById('pfDropdown');
+
+  if(dropdown.parentElement!==document.body){
+    document.body.appendChild(dropdown);
+  }
+
+  if(dropdown.classList.contains('show')){
+    dropdown.classList.remove('show');
+    return;
+  }
+
+  const btn=e.currentTarget;
+  const rect=btn.getBoundingClientRect();
+  const ddWidth=Math.min(420, window.innerWidth-24);
+
+  let left=rect.right-ddWidth;
+  left=Math.max(12, Math.min(left, window.innerWidth-ddWidth-12));
+
+  const maxHeight=window.innerHeight-24;
+  dropdown.style.maxHeight=maxHeight+'px';
+  dropdown.style.overflowY='auto';
+
+  // Считаем реальную высоту панели и не даём ей вылезти за пределы экрана
+  // независимо от того, в каком месте страницы сейчас находится кнопка
+  const estimatedHeight=Math.min(dropdown.scrollHeight||420, maxHeight);
+  let top=rect.bottom+10;
+  if(top+estimatedHeight>window.innerHeight-12){
+    top=rect.top-estimatedHeight-10;
+  }
+  top=Math.max(12, top);
+
+  dropdown.style.position='fixed';
+  dropdown.style.left=left+'px';
+  dropdown.style.top=top+'px';
+  dropdown.style.bottom='auto';
+  dropdown.style.right='auto';
+  dropdown.style.transform='translateY(0)';
+
+  dropdown.classList.add('show');
+}
+document.addEventListener('click', (e)=>{
+  const dropdown=document.getElementById('pfDropdown');
+  if(dropdown && dropdown.classList.contains('show') &&
+     !e.target.closest('.pf-wrapper') && !e.target.closest('#pfDropdown')){
+    dropdown.classList.remove('show');
+  }
+});
+
+/* ===== ПОДСКАЗКА «ЛИСТАЙТЕ →» ДЛЯ ГОРИЗОНТАЛЬНЫХ БЛОКОВ ===== */
+function setupScrollHint(scrollerId, hintId){
+  const scroller=document.getElementById(scrollerId);
+  const hint=document.getElementById(hintId);
+  if(!scroller||!hint) return;
+  function update(){
+    const canScroll=scroller.scrollWidth > scroller.clientWidth+8;
+    const atEnd=scroller.scrollLeft+scroller.clientWidth >= scroller.scrollWidth-8;
+    hint.classList.toggle('is-hidden', !canScroll || atEnd);
+  }
+  scroller.addEventListener('scroll', update, {passive:true});
+  window.addEventListener('resize', update);
+  update();
+  setTimeout(update, 250);
+}
+
+/* ===== ИНИЦИАЛИЗАЦИЯ ===== */
+async function init(){
+  renderSubcats(); // не зависит от базы, можно сразу
+
+  // Пока данные грузятся — показываем короткое "Загрузка…" вместо пустых блоков
+  document.getElementById('topWrapper').innerHTML='<div class="scoped-empty">Загрузка…</div>';
+  document.getElementById('hotWrapper').innerHTML='<div class="scoped-empty">Загрузка…</div>';
+  document.getElementById('discountWrapper').innerHTML='<div class="scoped-empty">Загрузка…</div>';
+  document.getElementById('placesList').innerHTML='<div class="places-empty">Загрузка…</div>';
+
+  await loadPlaces();
+
+  initFilterControls();
+
+  // Если на главной уже выбирали город (вручную или по геолокации) —
+  // применяем его сразу и здесь, чтобы список не "сбрасывался" при переходе
+  const savedCity = localStorage.getItem('apsny_city') || '';
+  if(savedCity){
+    document.getElementById('pfCity').value = savedCity;
+    activeFilters.city = savedCity;
+    updateFilterBadge();
+  }
+
+  renderTop();
+  renderScopedCarousel('hotWrapper','hotCarousel', places.filter(p=>p.is_hot), 'горячих предложений в категории', 'hot_label', 'Хит');
+  renderScopedCarousel('discountWrapper','discountCarousel', places.filter(p=>p.is_discount), 'скидок в категории', 'discount_label', 'Скидка');
+  renderPlaces();
+  lucide.createIcons();
+
+  setupScrollHint('topPlaces','topScrollHint');
+  setupScrollHint('hotCarousel','hotScrollHint');
+  setupScrollHint('discountCarousel','discountScrollHint');
+}
+init();
+</script>
+</body>
+</html>
